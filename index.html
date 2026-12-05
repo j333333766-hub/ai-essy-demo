@@ -514,12 +514,10 @@ function revDiff(a,b){ const A=revTok(a),B=revTok(b),n=A.length,m=B.length;
   return {a:oa.replace(/<\/del>(\s*)<del>/g,"$1"),b:ob.replace(/<\/ins>(\s*)<ins>/g,"$1")}; }
 function revPair(title,before,after){
   if((before||"")===(after||"")) return `<div class="rev-sub">${esc(title)}</div><div class="rev-same">변경 없음</div><div class="rev-grid"><div class="rev-col before"><h4>현재</h4><div class="rev-line">${esc(before)}</div></div><div class="rev-col after"><h4>조정안</h4><div class="rev-line">${esc(after)}</div></div></div>`;
-  const bl=String(before||"").split("\n"), al=String(after||"").split("\n"); const N=Math.max(bl.length,al.length); let hb="",ha="";
-  const key=l=>(l.match(/^\s*\[?(\d)점/)||[])[1];
-  const used=new Set();
-  for(const a of al){ const k=key(a); let bi=bl.findIndex((b,ix)=>!used.has(ix)&&k&&key(b)===k); if(bi<0) bi=bl.findIndex((b,ix)=>!used.has(ix)&&!k&&!key(b));
-    if(bi>=0){ used.add(bi); const d=revDiff(bl[bi],a); ha+=`<div class="rev-line">${d.b}</div>`; } else ha+=`<div class="rev-line"><ins>${esc(a)}</ins></div>`; }
-  bl.forEach((b,ix)=>{ const a=al.find(x=>key(x)&&key(x)===key(b)); if(a!==undefined&&key(b)) hb+=`<div class="rev-line">${revDiff(b,a).a}</div>`; else if(used.has(ix)){ const k=al.find(x=>!key(x)); hb+=`<div class="rev-line">${k!==undefined?revDiff(b,k).a:esc(b)}</div>`; } else hb+=`<div class="rev-line"><del>${esc(b)}</del></div>`; });
+  const blocks=t=>{ const out=[]; let n=0; String(t||"").split("\n").forEach(l=>{ const m=l.match(/^\s*\[?(\d)점/); const k=m?m[1]+"점":(/^\s*※/.test(l)?"※"+(++n):null); if(k||!out.length) out.push({k:k||"_",t:l}); else out[out.length-1].t+="\n"+l; }); return out; };
+  const B=blocks(before), A=blocks(after); let hb="",ha="";
+  B.forEach(b=>{ const a=A.find(x=>x.k===b.k); hb+=`<div class="rev-line">${a?revDiff(b.t,a.t).a:`<del>${esc(b.t)}</del>`}</div>`; });
+  A.forEach(a=>{ const b=B.find(x=>x.k===a.k); ha+=`<div class="rev-line">${b?revDiff(b.t,a.t).b:`<ins>${esc(a.t)}</ins>`}</div>`; });
   return `<div class="rev-sub">${esc(title)}</div><div class="rev-grid"><div class="rev-col before"><h4>현재</h4>${hb}</div><div class="rev-col after"><h4>조정안</h4>${ha}</div></div>`; }
 function revList(){ return S.revisions.filter(r=>String(r.grade)===S.grade).sort((a,b)=>(a.order||0)-(b.order||0)); }
 function renderRevNav(){ const L=revList(); if(!S.revSel||!L.find(r=>r.id===S.revSel)) S.revSel=L[0]?.id||null;
