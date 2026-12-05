@@ -106,6 +106,9 @@ main{padding:20px 26px 80px;max-width:980px}
 #prac .pc.b{border-color:#e0a24a;background:#fff1da}
 #prac .pc b{margin-right:4px}
 #prac .pc small{color:#7a6a4a}
+#prac .pg{font-weight:700;color:#8a5a00;margin:0 2px 0 8px}
+.qbox{margin:0 0 10px}.qbox summary{cursor:pointer;font-weight:700;color:var(--navy)}.qbox .qt{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px 14px;margin-top:6px;font-size:14px;line-height:1.6}
+.exbox{margin-top:10px;background:#eefaf3;border-left:4px solid var(--ok);padding:8px 14px;border-radius:6px;white-space:pre-wrap;font-size:14px}
 #prac .pn{color:#7a6a4a;font-size:12px;margin-left:auto}
 .reacts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .reacts button.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
@@ -345,8 +348,9 @@ function renderPrac(){
   const el=$("#prac"), P=(S.meta&&S.meta.practice)||[];
   if(!P.length){ el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
-  el.innerHTML=`<span class="pt">📝 연습채점 답안 ${P.length}명</span>`+P.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="1"><b>${esc(p.no)}</b><small>${esc(p.kind||"")}${p.score?" · 가채점 "+esc(p.score):""}</small></button>`).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
-  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const c=S.meta.practiceCrit; if(c){ S.sel=c; location.hash=c; render(); window.scrollTo(0,0);} });
+  const groups={}; P.forEach((p,i)=>{ const m=String(p.no).match(/^(\S+학년)\s+(.*)$/); const g=m?m[1]:""; (groups[g]=groups[g]||[]).push({...p,short:m?m[2]:p.no,i}); });
+  el.innerHTML=`<span class="pt">📝 연습채점 답안</span>`+Object.entries(groups).map(([g,arr])=>(g?`<span class="pg">${esc(g)}</span>`:"")+arr.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="${p.i}"><b>${esc(p.short)}</b><small>${esc(p.kind||"")}${p.score?" · "+esc(p.score):""}</small></button>`).join("")).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
+  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const c=(p&&p.crit)||S.meta.practiceCrit; if(c){ S.sel=c; location.hash=c; render(); window.scrollTo(0,0);} });
 }
 function render(){
   if(!ROOM) return;
@@ -406,11 +410,14 @@ function renderMain(){
   localStorage.setItem(seenKey(c.id), activity(c.id));
   const it=S.items.find(x=>x.id===c.itemId)||{};
   const ops=opsOf(c.id);
-  let h = `<div class="card orig">
+  let qh="";
+  if(it.question||it.card) qh=`<div class="card">${it.question?`<details class="qbox" open><summary>📄 문항 보기</summary><div class="qt">${esc(it.question)}</div></details>`:""}${it.card?`<details class="qbox"><summary>🗂 문항카드 (성취기준·평가요소·출제 의도)</summary><div class="qt">${esc(it.card)}</div></details>`:""}</div>`;
+  let h = qh + `<div class="card orig">
     <div class="kv"><span>${esc(it.title||"")}</span>${c.element?`<span>· 평가요소 <b>${esc(c.element)}</b></span>`:""}${c.score?`<span>· 배점 <b>${esc(c.score)}</b></span>`:""}
       ${c.status==="final"?`<span class="badge ok">확정</span>`:`<span class="badge">협의 중</span>`}</div>
     <div class="sec-t" style="margin-top:0">기존 채점기준</div>
     <div class="crit-text">${esc(c.text)}</div>
+    ${(c.examples||[]).length?`<div class="sec-t">예시답안</div><div class="exbox">${(c.examples||[]).map(esc).join("\n\n")}</div>`:""}
     ${c.status==="final"?`<div class="final"><b>확정 채점기준</b>${c.finalScore?` (배점 ${esc(c.finalScore)})`:""}\n${c.finalText===c.text?esc(c.finalText)+"  <span class='tip'>(기존과 같음)</span>":`<span class="diff">${diffHtml(c.text,c.finalText||"")}</span>`}${c.finalNote?`\n<span class="tip">유의사항: ${esc(c.finalNote)}</span>`:""}</div>`:""}
     <div class="actions">
       <button class="lead-only" data-edit-crit="${c.id}">기준 고치기</button>
