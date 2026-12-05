@@ -57,7 +57,9 @@ label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:10px 
 .blob.r{right:-80px;bottom:-120px;width:560px;height:360px;border-radius:70% 40% 0 0/90% 60% 0 0}
 @media (max-width:820px){.fl,.blob.r{display:none}.hbrand{left:16px}.hcopy{padding-top:90px}.hcopy .eyebrow{font-size:15px}}
 /* 상단 */
-header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-bottom:1px solid var(--navy);display:flex;align-items:center;gap:12px;padding:10px 18px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-bottom:1px solid var(--navy);display:flex;align-items:center;gap:8px 12px;padding:10px 18px;flex-wrap:wrap}
+#app,#pop .pb,#prac{zoom:var(--z,1)}
+.zbox{display:flex;gap:2px;align-items:center}.zbox button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);padding:4px 8px;border-radius:7px;font-weight:800;cursor:pointer}.zbox span{font-size:12px;color:#c9cfee;min-width:38px;text-align:center}
 header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .me{color:#c9cfee;font-size:14px}
 header .toggle{color:#c9cfee}
@@ -142,6 +144,44 @@ dialog h3{margin:0 0 6px}
 .sum-tbl th{background:#f3f5f9}
 .lead-only{display:none}
 body.lead .lead-only{display:revert}
+.leader-only{display:none!important}
+body.leader .leader-only{display:revert!important}
+header .vbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
+.slist .st{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;background:#fff}
+.slist .st.on{border-color:var(--pri);background:var(--pri-soft)}
+.slist .st .n{font-weight:800}.slist .st .prog{margin-left:auto;font-size:12px;color:var(--sub)}
+.slist .st .prog.done{color:var(--ok);font-weight:700}
+.qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#fff}
+.qa h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:center}
+.qa .ansbox,.ansbox{white-space:pre-wrap;background:#fdf6ea;border-left:4px solid #e0a24a;border-radius:6px;padding:10px 14px;font-size:14.5px;line-height:1.65}
+.sc-row{border-top:1px dashed var(--line);padding:10px 0 4px;margin-top:10px}
+.sc-row .el{font-weight:700;margin-bottom:6px}
+.pts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pts button{min-width:44px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.pts button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pts input{flex:1;min-width:180px}
+.totbar{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 -2px 8px rgba(0,0,0,.05)}
+.ctbl{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0 16px}
+.ctbl th,.ctbl td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
+.ctbl th{background:#f3f5fa}
+.ctbl td.bad{background:#fbe9e9;color:var(--no);font-weight:800}
+.ctbl td.ok{background:#e5f5ec;color:var(--ok);font-weight:700}
+.ctbl td.l{text-align:left}
+.memo{font-size:12px;color:var(--sub);text-align:left;white-space:pre-wrap}
+.tgt{font-size:12px;border-radius:999px;padding:2px 8px;background:#eef0ff;color:var(--pri);font-weight:700}
+.tgt.ex{background:#e5f5ec;color:var(--ok)}.tgt.q{background:#fdf1e4;color:var(--warn)}
+#pop{position:fixed;z-index:50;top:90px;right:24px;width:min(520px,92vw);height:min(70vh,640px);background:#fff;border:1px solid #9aa6bd;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.25);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:220px}
+#pop.hidden{display:none}
+#pop .ph{background:var(--navy);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#pop .ph b{margin-right:auto}
+#pop .ph button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:3px 9px;border-radius:7px;cursor:pointer}
+#pop .ph button.on{background:#fff;color:var(--navy)}
+#pop .pb{overflow:auto;padding:12px 14px;flex:1;font-size:14px}
+#pop .pb .qt{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px 12px;line-height:1.6}
+#pop .pb .lv{white-space:pre-wrap;background:#f7f8fb;border-radius:6px;padding:8px 10px;margin:4px 0 10px;font-size:13.5px}
+#pop .pb .ex{white-space:pre-wrap;background:#eefaf3;border-left:4px solid var(--ok);border-radius:6px;padding:8px 10px;margin:4px 0 12px;font-size:13.5px}
+#pop .pb h4{margin:12px 0 4px}
 #mnav{display:none}
 @media (max-width:820px){
   #app{grid-template-columns:1fr}
@@ -189,11 +229,17 @@ body.lead .lead-only{display:revert}
   <span class="hm" aria-hidden="true">x</span>
   <h1 id="roomTitle" title="팀장 모드에서 눌러 이름 바꾸기">채점기준 조정 협의</h1>
   <span class="me" id="meName"></span>
-  <label class="toggle" title="문항·채점기준 추가와 확정은 팀장 모드에서"><input type="checkbox" id="leadMode"> 팀장 모드</label>
-  <button id="btnSummary">결과 정리</button>
+  <button class="vbtn" id="vScore">✏️ 연습 채점</button>
+  <button class="vbtn" id="vCrit">💬 검토의견</button>
+  <button class="vbtn" id="popBtn">📄 문항·채점기준표</button>
+  <span class="zbox" title="글자 크기"><button id="zDown">가−</button><span id="zVal">100%</span><button id="zUp">가+</button></span>
+  <button class="vbtn leader-only" id="vCons">📊 채점 일관성</button>
+  <label class="toggle leader-only" title="문항·채점기준 추가와 확정은 팀장 모드에서"><input type="checkbox" id="leadMode"> 팀장 모드</label>
+  <button id="btnSummary" class="leader-only">결과 정리</button>
   <button class="ghost" id="btnOut">나가기</button>
 </header>
 <div id="prac" class="hidden"></div>
+<div id="pop" class="hidden"><div class="ph"><b>📄 문항·채점기준표</b><span id="popTabs"></span><button id="popX">✕</button></div><div class="pb" id="popBody"></div></div>
 <div id="app">
   <nav id="nav"></nav>
   <main id="main"></main>
@@ -224,9 +270,11 @@ body.lead .lead-only{display:revert}
 
 <!-- 의견 쓰기 -->
 <dialog id="dlgOp">
-  <h3>의견 쓰기</h3>
+  <h3>검토의견 쓰기</h3>
   <p class="tip" id="opFor"></p>
-  <label>바꾸고 싶은 채점기준 문구 <span class="tip">(기존 문구가 들어 있어요. 고칠 부분만 고치세요. 그대로 두면 ‘문구 변경 없음’으로 표시됩니다)</span></label>
+  <label>검토 대상</label>
+  <select id="opTarget"><option value="crit">채점기준</option><option value="ex">예시답안</option></select>
+  <label><span id="opPropL">바꾸고 싶은 채점기준 문구</span> <span class="tip">(기존 내용이 들어 있어요. 고칠 부분만 고치세요. 그대로 두면 ‘변경 없음’으로 표시됩니다)</span></label>
   <textarea id="opProp" rows="5"></textarea>
   <div class="row">
     <div style="max-width:160px"><label>제안 배점 <span class="tip">(바꿀 때만)</span></label><input id="opScore"></div>
@@ -291,7 +339,10 @@ const tsv = ts => ts?.toMillis ? ts.toMillis() : Date.now()+1e9;
 async function sha256(s){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 
 let ROOM=null, ME="", unsubs=[];
-const S = { items:[], criteria:[], opinions:[], replies:[], meta:{} , sel:null };
+const S = { items:[], criteria:[], opinions:[], replies:[], practice:[], scores:[], meta:{} , sel:null, view:"score", pSel:null, popQ:"1" };
+const LEADERS=["조창현","정지은","오정민"];
+const LEAD_HASH="46a60e21f7f8810b05f97355f2256eb6996dcb1079a266f1be3609042d3db0f3";
+let IS_LEADER=false;
 const col = n => collection(db, "rooms", ROOM, n);
 const dref = (n,id) => doc(db, "rooms", ROOM, n, id);
 
@@ -302,16 +353,23 @@ async function enter(pw, name){
   localStorage.setItem("ra_pw", pw.trim()); localStorage.setItem("ra_name", ME);
   $("#login").classList.add("hidden"); $("#shell").classList.remove("hidden");
   $("#meName").textContent = ME + " 선생님";
-  const lm = localStorage.getItem("ra_lead")==="1"; $("#leadMode").checked=lm; document.body.classList.toggle("lead", lm);
+  IS_LEADER=false;
+  if(LEADERS.includes(ME.replace(/\s/g,""))){
+    let ok = localStorage.getItem("ra_leadok")===ME;
+    if(!ok){ const code=prompt("팀장 확인 코드를 넣어 주세요"); if(code && await sha256("rubric-lead|"+code.trim())===LEAD_HASH){ ok=true; localStorage.setItem("ra_leadok",ME); } else if(code!==null) toast("코드가 맞지 않아 채점위원 화면으로 들어갑니다"); }
+    IS_LEADER=ok;
+  }
+  document.body.classList.toggle("leader", IS_LEADER);
+  const lm = IS_LEADER && localStorage.getItem("ra_lead")==="1"; $("#leadMode").checked=lm; document.body.classList.toggle("lead", lm);
   const mref = doc(db,"rooms",ROOM);
   const m = await getDoc(mref);
   if(!m.exists()){
     await setDoc(mref, { title: "채점기준 조정 협의", createdAt: serverTimestamp(), createdBy: ME });
     toast("새 협의방을 만들었습니다. 방 이름은 제목을 눌러 바꿀 수 있어요");
-    if(!lm){ $("#leadMode").checked=true; setLead(true); }
+    if(!lm && IS_LEADER){ $("#leadMode").checked=true; setLead(true); }
   }
   unsubs.push(onSnapshot(mref, s => { S.meta=s.data()||{}; $("#roomTitle").textContent=S.meta.title||"채점기준 조정 협의"; document.title=(S.meta.title||"채점기준 조정")+" · 협의"; renderPrac(); }));
-  for(const n of ["items","criteria","opinions","replies"]){
+  for(const n of ["items","criteria","opinions","replies","practice","scores"]){
     unsubs.push(onSnapshot(col(n), snap => { S[n]=snap.docs.map(d=>({id:d.id,...d.data()})); render(); }, e => { console.error(e); toast("연결 오류: "+e.code); }));
   }
   const h = location.hash.slice(1); if(h) S.sel=h;
@@ -324,7 +382,7 @@ $("#btnEnter").onclick = () => {
 };
 $("#inRoom").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#inName").focus(); });
 $("#inName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnEnter").click(); });
-$("#btnOut").onclick = () => { if(!confirm("나갈까요? (다음에 암호를 다시 넣어야 합니다)")) return; localStorage.removeItem("ra_pw"); location.hash=""; location.reload(); };
+$("#btnOut").onclick = () => { if(!confirm("나갈까요? (다음에 암호를 다시 넣어야 합니다)")) return; localStorage.removeItem("ra_pw"); localStorage.removeItem("ra_leadok"); location.hash=""; location.reload(); };
 function setLead(v){ localStorage.setItem("ra_lead", v?"1":"0"); document.body.classList.toggle("lead", v); render(); }
 $("#leadMode").onchange = e => setLead(e.target.checked);
 $("#roomTitle").onclick = async () => { if(!document.body.classList.contains("lead")) return; const t=$("#roomTitle"); const v=t.textContent;
@@ -336,7 +394,7 @@ $("#mnav").onclick = () => $("#nav").classList.toggle("closed");
 /* ---------- 정렬 도우미 ---------- */
 const itemsSorted = () => [...S.items].sort((a,b)=>(a.order??0)-(b.order??0) || tsv(a.createdAt)-tsv(b.createdAt));
 const critsOf = id => S.criteria.filter(c=>c.itemId===id).sort((a,b)=>(a.order??0)-(b.order??0) || tsv(a.createdAt)-tsv(b.createdAt));
-const opsOf = id => S.opinions.filter(o=>o.criterionId===id).sort((a,b)=>tsv(a.createdAt)-tsv(b.createdAt));
+const opsOf = id => S.opinions.filter(o=>o.criterionId===id && (!o.hidden||IS_LEADER)).sort((a,b)=>tsv(a.createdAt)-tsv(b.createdAt));
 const repsOf = id => S.replies.filter(r=>r.opinionId===id).sort((a,b)=>tsv(a.createdAt)-tsv(b.createdAt));
 
 /* 읽음 표시: 기준별로 마지막으로 본 의견·댓글 수 */
@@ -351,10 +409,20 @@ function renderPrac(){
   el.classList.remove("hidden");
   const groups={}; P.forEach((p,i)=>{ if(!String(p.no).startsWith(S.grade+"학년")) return; const m=String(p.no).match(/^(\S+학년)\s+(.*)$/); const g=m?m[1]:""; (groups[g]=groups[g]||[]).push({...p,short:m?m[2]:p.no,i}); });
   el.innerHTML=`<span class="pt">📝 연습채점 답안</span>`+Object.entries(groups).map(([g,arr])=>(g?`<span class="pg">${esc(g)}</span>`:"")+arr.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="${p.i}"><b>${esc(p.short)}</b><small>${esc(p.kind||"")}${p.score?" · "+esc(p.score):""}</small></button>`).join("")).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
-  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const c=(p&&p.crit)||S.meta.practiceCrit; if(c){ S.sel=c; location.hash=c; render(); window.scrollTo(0,0);} });
+  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const m=String(p.no).match(/(\d)학년\s+(\S+)/); if(m){ S.grade=m[1]; localStorage.setItem("ra_grade",m[1]); S.pSel=m[1]+"_"+m[2]; setView("score"); window.scrollTo(0,0);} });
 }
+const ZS=[0.85,1,1.15,1.3,1.5,1.75];
+function applyZoom(){ let z=+(localStorage.getItem("ra_zoom")||1); if(!ZS.includes(z)) z=1; document.documentElement.style.setProperty("--z",z); $("#zVal").textContent=Math.round(z*100)+"%"; }
+$("#zUp").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=ZS.indexOf(z); localStorage.setItem("ra_zoom", ZS[Math.min(ZS.length-1,(i<0?1:i)+1)]); applyZoom(); };
+$("#zDown").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=ZS.indexOf(z); localStorage.setItem("ra_zoom", ZS[Math.max(0,(i<0?1:i)-1)]); applyZoom(); };
+applyZoom();
+function setView(v){ S.view=v; render(); }
+$("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score"); $("#vCons").onclick=()=>{ if(IS_LEADER) setView("cons"); };
 function render(){
   if(!ROOM) return;
+  ["Crit","Score","Cons"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
+  renderPop();
+  if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); renderScoreNav(); if(S.view==="score") renderScore(); else renderCons(); return; }
   { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
   renderPrac();
   renderNav(); renderMain();
@@ -364,7 +432,7 @@ S.grade = localStorage.getItem("ra_grade")||"1";
 const critGrade = c => { const it=S.items.find(x=>x.id===c.itemId)||{}; if(it.grade) return it.grade; const m=String(c.element||"").match(/^(\d)학년/); return m?m[1]:""; };
 function setGrade(g){ S.grade=g; localStorage.setItem("ra_grade",g); const c=S.criteria.find(x=>x.id===S.sel); if(c && critGrade(c) && critGrade(c)!==g){ S.sel=null; location.hash=""; } render(); }
 function renderNav(){
-  const nav=$("#nav"); const its=itemsSorted().filter(it=>!it.grade||it.grade===S.grade);
+  const nav=$("#nav"); const its=itemsSorted().filter(it=>(it.grade?it.grade===S.grade:IS_LEADER));
   let h = `<div class="gtabs">${GRADES.map(g=>`<button data-grade="${g}" class="${S.grade===g?"on":""}">${g}학년</button>`).join("")}</div>`;
   h += `<div class="lead-only" style="margin-bottom:10px"><button class="pri sm" id="addItem">+ 문항 추가</button></div>`;
   if(!its.length) h += `<div class="empty">아직 문항이 없습니다.<br><span class="tip">팀장 모드를 켜고 ‘문항 추가’로 기존 채점기준을 넣어 주세요.</span></div>`;
@@ -373,7 +441,7 @@ function renderNav(){
       <button class="ghost sm lead-only" data-additem-crit="${it.id}" title="채점기준 추가">＋</button>
       <button class="ghost sm lead-only" data-edit-item="${it.id}" title="문항 이름 바꾸기">✎</button>
       <button class="ghost sm lead-only" data-del-item="${it.id}" title="문항 삭제">🗑</button></div>`;
-    const cs=critsOf(it.id).filter(c=>{ const g=critGrade(c); return !g||g===S.grade; });
+    const cs=critsOf(it.id).filter(c=>{ const g=critGrade(c); return (!g||g===S.grade) && (!c.leaderOnly||IS_LEADER); });
     if(!cs.length) h+=`<div class="tip" style="padding:2px 8px">채점기준 없음</div>`;
     cs.forEach((c,i)=>{
       const act=activity(c.id), seen=+(localStorage.getItem(seenKey(c.id))||0), nw=Math.max(0,act-seen);
@@ -388,6 +456,112 @@ function renderNav(){
   }
   nav.innerHTML=h;
   nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>setGrade(b.dataset.grade));
+}
+
+/* ---------- 떠 있는 문항·채점기준표 창 ---------- */
+(function(){ const pop=$("#pop"), ph=pop.querySelector(".ph"); let sx,sy,ox,oy,drag=false;
+  ph.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag=true; ph.setPointerCapture(e.pointerId); const r=pop.getBoundingClientRect(); sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; pop.style.right="auto"; });
+  ph.addEventListener("pointermove",e=>{ if(!drag) return; pop.style.left=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx))+"px"; pop.style.top=Math.max(0,Math.min(innerHeight-40,oy+e.clientY-sy))+"px"; });
+  ph.addEventListener("pointerup",()=>drag=false);
+})();
+$("#popBtn").onclick=()=>{ $("#pop").classList.toggle("hidden"); renderPop(); };
+$("#popX").onclick=()=>$("#pop").classList.add("hidden");
+function openPop(q){ S.popQ=q; $("#pop").classList.remove("hidden"); renderPop(); }
+function renderPop(){
+  const pop=$("#pop"); if(pop.classList.contains("hidden")) return;
+  const its=gradeItems(S.grade);
+  $("#popTabs").innerHTML=its.map(it=>{ const q=qNoOf(it); return `<button data-popq="${q}" class="${S.popQ===q?"on":""}">${S.grade}-${q}번</button>`; }).join("");
+  $("#popTabs").querySelectorAll("[data-popq]").forEach(b=>b.onclick=()=>{ S.popQ=b.dataset.popq; renderPop(); });
+  const it=its.find(x=>qNoOf(x)===S.popQ)||its[0];
+  if(!it){ $("#popBody").innerHTML=`<div class="tip">문항이 없습니다.</div>`; return; }
+  const cs=critsOf(it.id);
+  $("#popBody").innerHTML=`<h4 style="margin-top:0">${esc(it.title)}</h4>${it.question?`<details open><summary><b>문항</b></summary><div class="qt">${esc(it.question)}</div></details>`:""}
+    <h4>채점기준표</h4>`+cs.map(c=>`<div><b>${esc(c.element||"")}</b> <span class="tip">(${esc(c.score||"")}점)</span><div class="lv">${esc(c.text)}</div>${(c.examples||[]).length?`<div class="tip">예시답안</div><div class="ex">${(c.examples||[]).map(esc).join("\n\n")}</div>`:""}</div>`).join("");
+}
+
+/* ---------- 연습 채점 ---------- */
+const pracOf = g => S.practice.filter(p=>p.grade===g).sort((a,b)=>(a.order||0)-(b.order||0));
+const gradeItems = g => itemsSorted().filter(it=>it.grade===g);
+const qNoOf = it => { const m=String(it.title||"").match(/(\d)번/); return m?m[1]:String((it.order||0)%10); };
+const levelsOf = c => { const lv=[...new Set([...String(c.text||"").matchAll(/(?:^|\n)\s*(\d+)\s*점\s*:/g)].map(m=>+m[1]))].sort((a,b)=>b-a); if(lv.length) return lv; const mx=+c.score||0; return Array.from({length:mx+1},(_,i)=>mx-i); };
+const scoreId = (g,no,who) => `${g}_${no}_${who}`.replace(/[\/\s]/g,"");
+const myScore = (g,no) => S.scores.find(x=>x.grade===g&&x.no===no&&x.author===ME);
+const critsOfGrade = g => gradeItems(g).flatMap(it=>critsOf(it.id).map(c=>({...c, q:qNoOf(it)})));
+function scoreDone(sc,g){ return critsOfGrade(g).filter(c=>sc&&sc.s&&sc.s[c.id]!==undefined&&sc.s[c.id]!==null).length; }
+function renderScoreNav(){
+  const g=S.grade, L=pracOf(g), cs=critsOfGrade(g);
+  let h=`<div class="gtabs">${GRADES.map(x=>`<button data-grade="${x}" class="${S.grade===x?"on":""}">${x}학년</button>`).join("")}</div>`;
+  h+= S.view==="score" ? `<div class="tip" style="margin-bottom:8px">연습 답안 ${L.length}개 · 학생을 골라 채점하세요</div>` : `<div class="tip" style="margin-bottom:8px">팀장 전용 · 학생별 채점자 간 비교</div>`;
+  h+=`<div class="slist">`+L.map(p=>{ const k=p.grade+"_"+p.no; const sc=myScore(g,p.no); const dn=scoreDone(sc,g);
+    const right = S.view==="score" ? `<span class="prog ${dn===cs.length&&cs.length?"done":""}">${dn===cs.length&&cs.length?"✓ 완료":`${dn}/${cs.length}`}</span>` : `<span class="prog">${new Set(S.scores.filter(x=>x.grade===g&&x.no===p.no).map(x=>x.author)).size}명</span>`;
+    return `<div class="st ${S.pSel===k?"on":""}" data-psel="${k}"><span class="n">${esc(p.no)}</span><span class="tip">${esc(p.label||"")}</span>${right}</div>`; }).join("")+`</div>`;
+  if(!L.length) h+=`<div class="empty">이 학년 연습 답안이 없습니다.</div>`;
+  const nav=$("#nav"); nav.innerHTML=h;
+  nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{ S.grade=b.dataset.grade; localStorage.setItem("ra_grade",S.grade); S.pSel=null; S.consSt=null; render(); });
+  nav.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ S.pSel=b.dataset.psel; S.consSt=S.view==="cons"?S.pSel.split("_")[1]:null; if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
+}
+function renderScore(){
+  const main=$("#main"), g=S.grade; const p=S.practice.find(x=>x.grade+"_"+x.no===S.pSel && x.grade===g);
+  if(!p){ const L=pracOf(g), cs=critsOfGrade(g); const done=L.filter(x=>cs.length&&scoreDone(myScore(g,x.no),g)===cs.length).length;
+    main.innerHTML=`<div class="card"><h2 style="margin-top:0">✏️ ${g}학년 연습 채점</h2>
+    <ol style="padding-left:20px;margin:0;line-height:1.9"><li>왼쪽에서 학생(관리번호)을 고릅니다.</li><li>답안을 읽고 평가요소마다 <b>점수 단추</b>를 누릅니다. 판단이 애매하면 <b>메모</b>에 이유를 적어 주세요.</li><li>위의 <b>「📄 문항·채점기준표」</b>를 누르면 문항과 채점기준표·예시답안이 떠 있는 창으로 열립니다. 제목줄을 끌어 원하는 곳에 두고, 오른쪽 아래 모서리로 크기를 바꿀 수 있어요.</li><li>점수는 누르는 즉시 저장되며 <b>다른 선생님 점수는 보이지 않습니다</b>(독립 채점).</li><li>채점기준·예시답안을 고쳐야겠다 싶으면 <b>「💬 검토의견」</b>에 적어 주세요.</li></ol>
+    <p class="tip" style="margin-bottom:0">내 진행: ${done} / ${L.length}명 완료</p></div>`; return; }
+  const sc=myScore(g,p.no)||{s:{},memo:{}}; const its=gradeItems(g);
+  let tot=0, max=0;
+  let h=`<div class="card"><div class="kv"><span><b>${esc(p.label||p.no)}</b></span><span class="tip">${g}학년 연습 답안 · ${esc(ME)} 선생님 채점</span></div></div>`;
+  for(const it of its){ const q=qNoOf(it); const cs=critsOf(it.id);
+    h+=`<div class="qa"><h3>${esc(it.title)} <button class="sm" data-openpop="${q}">📄 문항·기준 보기</button></h3>
+      <div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`;
+    for(const c of cs){ const lv=levelsOf(c); const cur=sc.s?.[c.id]; const mx=Math.max(...lv,0); max+=mx; if(cur!==undefined&&cur!==null) tot+=+cur;
+      h+=`<div class="sc-row"><div class="el">${esc(c.element||"채점기준")} <span class="tip">(${mx}점)</span></div>
+        <div class="pts">${lv.map(v=>`<button data-pt="${c.id}" data-v="${v}" class="${cur===v?"on":""}">${v}점</button>`).join("")}
+        <input data-memo="${c.id}" placeholder="메모 (판단 근거·애매한 점)" value="${esc(sc.memo?.[c.id]||"")}"></div></div>`; }
+    h+=`</div>`; }
+  const cs=critsOfGrade(g); const dn=scoreDone(sc,g);
+  const L=pracOf(g); const idx=L.findIndex(x=>x.no===p.no); const nx=L[idx+1];
+  h+=`<div class="totbar"><b>내 합계 ${tot} / ${max}</b><span class="tip">${dn}/${cs.length} 요소 채점</span>${nx?`<button class="pri" style="margin-left:auto" data-psel-next="${nx.grade}_${nx.no}">다음 학생 ${esc(nx.no)} →</button>`:`<span class="tip" style="margin-left:auto">마지막 학생입니다</span>`}</div>`;
+  const ae=document.activeElement, focusMemo=ae&&ae.dataset&&ae.dataset.memo, memoVal=focusMemo?ae.value:null;
+  main.innerHTML=h;
+  if(focusMemo){ const i=main.querySelector(`[data-memo="${focusMemo}"]`); if(i){ i.value=memoVal; i.focus(); } }
+  const save=async patch=>{ const id=scoreId(g,p.no,ME); const base=myScore(g,p.no)||{s:{},memo:{}};
+    const d={grade:g,no:p.no,author:ME,s:{...(base.s||{}),...(patch.s||{})},memo:{...(base.memo||{}),...(patch.memo||{})},updatedAt:serverTimestamp()};
+    d.total=Object.values(d.s).reduce((a,b)=>a+(+b||0),0);
+    await setDoc(dref("scores",id),d); };
+  main.querySelectorAll("[data-pt]").forEach(b=>b.onclick=async()=>{ const cur=(myScore(g,p.no)?.s||{})[b.dataset.pt]; const v=+b.dataset.v; await save({s:{[b.dataset.pt]: cur===v?null:v}}); });
+  main.querySelectorAll("[data-memo]").forEach(i=>i.onchange=async()=>{ await save({memo:{[i.dataset.memo]:i.value.trim()}}); toast("메모 저장"); });
+  main.querySelectorAll("[data-openpop]").forEach(b=>b.onclick=()=>openPop(b.dataset.openpop));
+  main.querySelector("[data-psel-next]")?.addEventListener("click",e=>{ S.pSel=e.target.dataset.pselNext; render(); scrollTo(0,0); });
+}
+
+/* ---------- 채점 일관성 (팀장) ---------- */
+function renderCons(){
+  const main=$("#main"), g=S.grade, L=pracOf(g), cs=critsOfGrade(g);
+  const SC=S.scores.filter(x=>x.grade===g);
+  const graders=[...new Set(SC.map(x=>x.author))].sort();
+  const get=(no,who)=>SC.find(x=>x.no===no&&x.author===who);
+  const val=(sc,c)=>{ const v=sc?.s?.[c.id]; return (v===undefined||v===null)?null:+v; };
+  if(!graders.length){ main.innerHTML=`<div class="card"><h2 style="margin-top:0">📊 ${g}학년 채점 일관성</h2><p>아직 입력된 점수가 없습니다. 위원들이 「연습 채점」에서 점수를 넣으면 여기에 바로 나타납니다.</p></div>`; return; }
+  let h=`<div class="card"><h2 style="margin-top:0">📊 ${g}학년 채점 일관성 <span class="tip">(팀장 전용 · 실시간)</span></h2>
+  <p class="tip">빨간 칸: 채점자 간 점수가 다름 · 초록 칸: 모두 같음 · 학생 번호를 누르면 요소별 점수와 메모를 봅니다.</p>
+  <table class="ctbl"><tr><th>학생</th>${graders.map(w=>`<th>${esc(w)}</th>`).join("")}<th>합계 차이</th><th>일치한 요소</th></tr>`;
+  const stat={}; cs.forEach(c=>stat[c.id]={n:0,same:0,spread:0});
+  for(const p of L){ const tots=graders.map(w=>{ const sc=get(p.no,w); const vs=cs.map(c=>val(sc,c)); return vs.some(v=>v!==null)?vs.reduce((a,b)=>a+(b||0),0):null; });
+    let same=0, both=0;
+    cs.forEach(c=>{ const vs=graders.map(w=>val(get(p.no,w),c)).filter(v=>v!==null); if(vs.length>=2){ both++; stat[c.id].n++; const sp=Math.max(...vs)-Math.min(...vs); stat[c.id].spread+=sp; if(sp===0){same++; stat[c.id].same++;} } });
+    const tv=tots.filter(v=>v!==null); const spread=tv.length>=2?Math.max(...tv)-Math.min(...tv):null;
+    h+=`<tr><td class="l"><a href="#" data-cons-st="${p.no}"><b>${esc(p.no)}</b></a></td>${tots.map(v=>`<td>${v===null?"–":v}</td>`).join("")}<td class="${spread===null?"":spread>0?"bad":"ok"}">${spread===null?"–":spread}</td><td class="${both&&same<both?"bad":both?"ok":""}">${both?`${same}/${both}`:"–"}</td></tr>`; }
+  h+=`</table><div class="sec-t">평가요소별 일치율 <span class="tip">(2명 이상 채점한 학생 기준)</span></div><table class="ctbl"><tr><th>문항</th><th>평가요소</th><th>완전 일치</th><th>평균 점수 차</th></tr>`+
+    cs.map(c=>{ const st=stat[c.id]; const r=st.n?Math.round(st.same/st.n*100):null; return `<tr><td>${c.q}번</td><td class="l">${esc(c.element||"")}</td><td class="${r===null?"":r<100?"bad":"ok"}">${r===null?"–":`${st.same}/${st.n} (${r}%)`}</td><td>${st.n?(st.spread/st.n).toFixed(2):"–"}</td></tr>`; }).join("")+`</table></div>`;
+  const focus=S.consSt;
+  for(const p of L){ if(focus&&focus!==p.no) continue;
+    const rows=cs.map(c=>{ const vs=graders.map(w=>val(get(p.no,w),c)); const vv=vs.filter(v=>v!==null); const diff=vv.length>=2&&Math.max(...vv)!==Math.min(...vv);
+      const memos=graders.map(w=>{ const m=get(p.no,w)?.memo?.[c.id]; return m?`${w}: ${m}`:""; }).filter(Boolean).join("\n");
+      return `<tr><td>${c.q}번</td><td class="l">${esc(c.element||"")}</td>${vs.map(v=>`<td class="${diff?"bad":vv.length>=2?"ok":""}">${v===null?"–":v}</td>`).join("")}<td class="memo">${esc(memos)}</td></tr>`; }).join("");
+    h+=`<div class="card"><div class="kv"><b>${esc(p.label||p.no)}</b>${focus?`<a href="#" data-cons-st="" style="margin-left:auto">전체 보기</a>`:""}</div>
+      <details><summary>답안 보기</summary>${["1","2","3"].map(q=>`<div class="sec-t">${q}번</div><div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`).join("")}</details>
+      <table class="ctbl"><tr><th>문항</th><th>평가요소</th>${graders.map(w=>`<th>${esc(w)}</th>`).join("")}<th>메모</th></tr>${rows}</table></div>`; }
+  main.innerHTML=h;
+  main.querySelectorAll("[data-cons-st]").forEach(a=>a.onclick=e=>{ e.preventDefault(); S.consSt=a.dataset.consSt||null; render(); scrollTo(0,0); });
 }
 function diffHtml(a,b){
   // 글자 단위 LCS (짧은 문구용)
@@ -432,19 +606,20 @@ function renderMain(){
       <button class="lead-only" data-edit-crit="${c.id}">기준 고치기</button>
       <button class="lead-only" data-del-crit="${c.id}" style="color:var(--no)">기준 삭제</button>
       <button class="lead-only" data-final="${c.id}">${c.status==="final"?"확정 고치기":"확정하기"}</button>
-      <button class="pri" data-new-op="${c.id}">✍ 의견 쓰기</button>
+      <button class="pri" data-new-op="${c.id}">✍ 검토의견 쓰기</button>
     </div></div>`;
   if(!ops.length) h += `<div class="empty">아직 의견이 없습니다. 첫 의견을 올려 주세요.</div>`;
   ops.forEach((o,idx)=>{
-    const same = (o.proposal||"").trim()===(c.text||"").trim();
+    const tg=o.target||"crit"; const baseTxt = tg==="ex"?(c.examples||[]).join("\n\n"):(c.text||"");
+    const same = (o.proposal||"").trim()===baseTxt.trim();
     const likes=o.likes||[], mine=likes.includes(ME);
     const reps=repsOf(o.id);
     const cnt=k=>reps.filter(r=>r.stance===k).length;
     h += `<div class="card op" id="op-${o.id}">
-      <div class="op-h"><span class="badge">의견 ${idx+1}</span><span class="who">${esc(o.author)}</span><span class="when">${fmt(o.createdAt)}${o.editedAt?" · 고침":""}</span>
+      <div class="op-h"><span class="badge">의견 ${idx+1}</span><span class="tgt ${tg==="ex"?"ex":""}">${tg==="ex"?"예시답안":"채점기준"}</span><span class="who">${esc(o.author)}</span><span class="when">${fmt(o.createdAt)}${o.editedAt?" · 고침":""}</span>
         ${o.author===ME?`<button class="ghost sm" data-edit-op="${o.id}">고치기</button><button class="ghost sm" data-del-op="${o.id}">삭제</button>`:`<button class="ghost sm lead-only" data-del-op="${o.id}">삭제</button>`}</div>
-      <div class="sec-t" style="margin-top:0">제안 채점기준 ${o.score?`<span class="badge">배점 ${esc(c.score||"?")} → ${esc(o.score)}</span>`:""}</div>
-      ${same?`<div class="tip">문구 변경 없음 ${o.score?"(배점만 조정)":"(판정 사례·유의사항 제안)"}</div>`:`<div class="prop diff">${diffHtml(c.text||"",o.proposal||"")}</div>`}
+      <div class="sec-t" style="margin-top:0">${tg==="ex"?"제안 예시답안":"제안 채점기준"} ${o.score?`<span class="badge">배점 ${esc(c.score||"?")} → ${esc(o.score)}</span>`:""}</div>
+      ${same?`<div class="tip">문구 변경 없음 ${o.score?"(배점만 조정)":"(판정 사례·유의사항 제안)"}</div>`:`<div class="prop diff">${diffHtml(baseTxt,o.proposal||"")}</div>`}
       ${o.reason?`<div class="sec-t">이유</div><div class="reason">${esc(o.reason)}</div>`:""}
       ${(o.answers||[]).length?`<div class="sec-t">관련 학생 답안</div>`+(o.answers||[]).map(a=>`<div class="ans">${a.judge?`<span class="js">현재 기준 판정: ${esc(a.judge)}</span>`:""}<span class="lab">${esc(a.label||"답안")}</span>${esc(a.text)}</div>`).join(""):""}
       <div class="reacts">
@@ -561,6 +736,10 @@ function ansRow(a={}){
 function openOp(cid, o){
   const c=S.criteria.find(x=>x.id===cid); opCtx={cid, id:o?.id||null};
   $("#opFor").textContent = `${c.element?c.element+" · ":""}${c.text.slice(0,60)}${c.text.length>60?"…":""}`;
+  const exText=(c.examples||[]).join("\n\n");
+  const setT=(t,keep)=>{ $("#opTarget").value=t; $("#opPropL").textContent = t==="ex"?"바꾸고 싶은 예시답안":"바꾸고 싶은 채점기준 문구"; if(!keep) $("#opProp").value = t==="ex"?exText:c.text; };
+  $("#opTarget").onchange=e=>setT(e.target.value,false);
+  setT(o?.target||"crit", true);
   $("#opProp").value = o?.proposal ?? c.text; $("#opScore").value=o?.score||""; $("#opReason").value=o?.reason||"";
   $("#opAns").innerHTML=""; (o?.answers||[]).forEach(ansRow);
   $("#dlgOp").showModal(); $("#opProp").focus();
@@ -569,9 +748,10 @@ $("#opAddAns").onclick=()=>ansRow();
 $("#opCancel").onclick=()=>$("#dlgOp").close();
 $("#opSave").onclick=async()=>{
   const answers=[...$("#opAns").querySelectorAll(".ans-in")].map(w=>({label:w.querySelector(".a-lab").value.trim(), judge:w.querySelector(".a-judge").value, text:w.querySelector(".a-text").value.trim()})).filter(a=>a.text);
-  const v={proposal:$("#opProp").value.trim(), score:$("#opScore").value.trim(), reason:$("#opReason").value.trim(), answers};
+  const v={proposal:$("#opProp").value.trim(), score:$("#opScore").value.trim(), reason:$("#opReason").value.trim(), answers, target:$("#opTarget").value};
   const c=S.criteria.find(x=>x.id===opCtx.cid);
-  if(v.proposal===c.text.trim() && !v.score && !v.reason && !answers.length) return toast("바꿀 문구나 이유를 넣어 주세요");
+  const base0 = v.target==="ex"?(c.examples||[]).join("\n\n").trim():c.text.trim();
+  if(v.proposal===base0 && !v.score && !v.reason && !answers.length) return toast("바꿀 내용이나 이유를 넣어 주세요");
   if(opCtx.id) await updateDoc(dref("opinions",opCtx.id),{...v, editedAt:serverTimestamp()});
   else await addDoc(col("opinions"),{criterionId:opCtx.cid, author:ME, ...v, likes:[], createdAt:serverTimestamp()});
   $("#dlgOp").close(); toast("올렸습니다");
