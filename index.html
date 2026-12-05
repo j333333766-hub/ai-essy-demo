@@ -109,6 +109,7 @@ main{padding:20px 26px 80px;max-width:980px}
 #prac .pg{font-weight:700;color:#8a5a00;margin:0 2px 0 8px}
 .qbox{margin:0 0 10px}.qbox summary{cursor:pointer;font-weight:700;color:var(--navy)}.qbox .qt{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px 14px;margin-top:6px;font-size:14px;line-height:1.6}
 .exbox{margin-top:10px;background:#eefaf3;border-left:4px solid var(--ok);padding:8px 14px;border-radius:6px;white-space:pre-wrap;font-size:14px}
+.gtabs{display:flex;gap:6px;margin:0 0 12px}.gtabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font-weight:800;font-size:15px;cursor:pointer;color:var(--sub)}.gtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #prac .pn{color:#7a6a4a;font-size:12px;margin-left:auto}
 .reacts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .reacts button.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
@@ -348,24 +349,31 @@ function renderPrac(){
   const el=$("#prac"), P=(S.meta&&S.meta.practice)||[];
   if(!P.length){ el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
-  const groups={}; P.forEach((p,i)=>{ const m=String(p.no).match(/^(\S+학년)\s+(.*)$/); const g=m?m[1]:""; (groups[g]=groups[g]||[]).push({...p,short:m?m[2]:p.no,i}); });
+  const groups={}; P.forEach((p,i)=>{ if(!String(p.no).startsWith(S.grade+"학년")) return; const m=String(p.no).match(/^(\S+학년)\s+(.*)$/); const g=m?m[1]:""; (groups[g]=groups[g]||[]).push({...p,short:m?m[2]:p.no,i}); });
   el.innerHTML=`<span class="pt">📝 연습채점 답안</span>`+Object.entries(groups).map(([g,arr])=>(g?`<span class="pg">${esc(g)}</span>`:"")+arr.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="${p.i}"><b>${esc(p.short)}</b><small>${esc(p.kind||"")}${p.score?" · "+esc(p.score):""}</small></button>`).join("")).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
   el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const c=(p&&p.crit)||S.meta.practiceCrit; if(c){ S.sel=c; location.hash=c; render(); window.scrollTo(0,0);} });
 }
 function render(){
   if(!ROOM) return;
+  { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
+  renderPrac();
   renderNav(); renderMain();
 }
+const GRADES=["1","2"];
+S.grade = localStorage.getItem("ra_grade")||"1";
+const critGrade = c => { const it=S.items.find(x=>x.id===c.itemId)||{}; if(it.grade) return it.grade; const m=String(c.element||"").match(/^(\d)학년/); return m?m[1]:""; };
+function setGrade(g){ S.grade=g; localStorage.setItem("ra_grade",g); const c=S.criteria.find(x=>x.id===S.sel); if(c && critGrade(c) && critGrade(c)!==g){ S.sel=null; location.hash=""; } render(); }
 function renderNav(){
-  const nav=$("#nav"); const its=itemsSorted();
-  let h = `<div class="lead-only" style="margin-bottom:10px"><button class="pri sm" id="addItem">+ 문항 추가</button></div>`;
+  const nav=$("#nav"); const its=itemsSorted().filter(it=>!it.grade||it.grade===S.grade);
+  let h = `<div class="gtabs">${GRADES.map(g=>`<button data-grade="${g}" class="${S.grade===g?"on":""}">${g}학년</button>`).join("")}</div>`;
+  h += `<div class="lead-only" style="margin-bottom:10px"><button class="pri sm" id="addItem">+ 문항 추가</button></div>`;
   if(!its.length) h += `<div class="empty">아직 문항이 없습니다.<br><span class="tip">팀장 모드를 켜고 ‘문항 추가’로 기존 채점기준을 넣어 주세요.</span></div>`;
   for(const it of its){
     h += `<div class="item"><div class="item-h"><span>${esc(it.title)}</span>
       <button class="ghost sm lead-only" data-additem-crit="${it.id}" title="채점기준 추가">＋</button>
       <button class="ghost sm lead-only" data-edit-item="${it.id}" title="문항 이름 바꾸기">✎</button>
       <button class="ghost sm lead-only" data-del-item="${it.id}" title="문항 삭제">🗑</button></div>`;
-    const cs=critsOf(it.id);
+    const cs=critsOf(it.id).filter(c=>{ const g=critGrade(c); return !g||g===S.grade; });
     if(!cs.length) h+=`<div class="tip" style="padding:2px 8px">채점기준 없음</div>`;
     cs.forEach((c,i)=>{
       const act=activity(c.id), seen=+(localStorage.getItem(seenKey(c.id))||0), nw=Math.max(0,act-seen);
@@ -379,6 +387,7 @@ function renderNav(){
     h += `</div>`;
   }
   nav.innerHTML=h;
+  nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>setGrade(b.dataset.grade));
 }
 function diffHtml(a,b){
   // 글자 단위 LCS (짧은 문구용)
@@ -515,7 +524,7 @@ $("#itSave").onclick=async()=>{
   const title=$("#itTitle").value.trim(); if(!title) return toast("문항 이름을 넣어 주세요");
   if(editItemId){ await updateDoc(dref("items",editItemId),{title}); $("#dlgItem").close(); return; }
   const order = Math.max(0,...S.items.map(i=>i.order||0))+1;
-  const r = await addDoc(col("items"),{title, order, createdAt:serverTimestamp(), createdBy:ME});
+  const r = await addDoc(col("items"),{title, order, grade:S.grade, createdAt:serverTimestamp(), createdBy:ME});
   const rows=parseBulk($("#itBulk").value);
   if(rows.length){ const b=writeBatch(db); rows.forEach((x,i)=>b.set(doc(col("criteria")),{itemId:r.id, ...x, order:i+1, status:"open", createdAt:serverTimestamp()})); await b.commit(); }
   $("#dlgItem").close(); toast(`문항 추가${rows.length?` · 채점기준 ${rows.length}개`:""}`);
