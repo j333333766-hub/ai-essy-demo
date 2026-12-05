@@ -192,6 +192,30 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   header{flex-wrap:wrap}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>.katex{font-size:1.08em}.ansbox,.qt,.lv,.ex,.prop{line-height:2.1}.ansbox .katex,.qt .katex,.lv .katex,.ex .katex,.prop .katex{display:inline-block;margin:.15em 0;line-height:1.2}</style>
+<script>
+(function(){
+  let busy=false, pend=false, obs;
+  const targets=()=>["main","popBody"].map(id=>document.getElementById(id)).filter(Boolean);
+  function typeset(){
+    if(!window.renderMathInElement){ setTimeout(typeset,300); return; }
+    busy=true; obs&&obs.disconnect();
+    for(const el of targets()){
+      el.querySelectorAll(".ansbox,.qt,.lv,.ex,.prop,.reason,.ans,.memo").forEach(x=>{
+        if(!/\\\(|\$\$/.test(x.textContent)) return;
+        try{ renderMathInElement(x,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false,strict:"ignore",macros:{"\\frac":"\\dfrac"}}); }catch(e){}
+      });
+    }
+    busy=false; watch();
+  }
+  function watch(){ if(!obs) obs=new MutationObserver(()=>{ if(busy||pend) return; pend=true; requestAnimationFrame(()=>{pend=false; typeset();}); });
+    targets().forEach(el=>obs.observe(el,{childList:true,subtree:true})); }
+  document.addEventListener("DOMContentLoaded",()=>{ watch(); typeset(); });
+})();
+</script>
 </head>
 <body>
 
