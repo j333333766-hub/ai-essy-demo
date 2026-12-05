@@ -99,6 +99,14 @@ main{padding:20px 26px 80px;max-width:980px}
 .ans{background:var(--warn-soft);border-radius:8px;padding:8px 12px;margin:6px 0;white-space:pre-wrap;font-size:14px}
 .ans .lab{font-weight:700;color:var(--warn);margin-right:6px}
 .ans .js{float:right;font-size:12px;color:var(--warn)}
+#prac{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff8e6;border-bottom:1px solid #f0d9a8;padding:8px 14px;font-size:14px}
+#prac.hidden{display:none}
+#prac .pt{font-weight:800;color:#8a5a00;margin-right:4px}
+#prac .pc{border:1px solid #e6c98a;background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;font-size:13px;line-height:1.4}
+#prac .pc.b{border-color:#e0a24a;background:#fff1da}
+#prac .pc b{margin-right:4px}
+#prac .pc small{color:#7a6a4a}
+#prac .pn{color:#7a6a4a;font-size:12px;margin-left:auto}
 .reacts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .reacts button.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
 .replies{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
@@ -181,6 +189,7 @@ body.lead .lead-only{display:revert}
   <button id="btnSummary">결과 정리</button>
   <button class="ghost" id="btnOut">나가기</button>
 </header>
+<div id="prac" class="hidden"></div>
 <div id="app">
   <nav id="nav"></nav>
   <main id="main"></main>
@@ -297,7 +306,7 @@ async function enter(pw, name){
     toast("새 협의방을 만들었습니다. 방 이름은 제목을 눌러 바꿀 수 있어요");
     if(!lm){ $("#leadMode").checked=true; setLead(true); }
   }
-  unsubs.push(onSnapshot(mref, s => { S.meta=s.data()||{}; $("#roomTitle").textContent=S.meta.title||"채점기준 조정 협의"; document.title=(S.meta.title||"채점기준 조정")+" · 협의"; }));
+  unsubs.push(onSnapshot(mref, s => { S.meta=s.data()||{}; $("#roomTitle").textContent=S.meta.title||"채점기준 조정 협의"; document.title=(S.meta.title||"채점기준 조정")+" · 협의"; renderPrac(); }));
   for(const n of ["items","criteria","opinions","replies"]){
     unsubs.push(onSnapshot(col(n), snap => { S[n]=snap.docs.map(d=>({id:d.id,...d.data()})); render(); }, e => { console.error(e); toast("연결 오류: "+e.code); }));
   }
@@ -331,6 +340,14 @@ const seenKey = id => "ra_seen_"+ROOM.slice(0,8)+"_"+id;
 const activity = id => { const ops=opsOf(id); return ops.length + ops.reduce((n,o)=>n+repsOf(o.id).length,0); };
 
 /* ---------- 그리기 ---------- */
+/* ---------- 연습채점 답안 띠 ---------- */
+function renderPrac(){
+  const el=$("#prac"), P=(S.meta&&S.meta.practice)||[];
+  if(!P.length){ el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.innerHTML=`<span class="pt">📝 연습채점 답안 ${P.length}명</span>`+P.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="1"><b>${esc(p.no)}</b><small>${esc(p.kind||"")}${p.score?" · 가채점 "+esc(p.score):""}</small></button>`).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
+  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const c=S.meta.practiceCrit; if(c){ S.sel=c; location.hash=c; render(); window.scrollTo(0,0);} });
+}
 function render(){
   if(!ROOM) return;
   renderNav(); renderMain();
