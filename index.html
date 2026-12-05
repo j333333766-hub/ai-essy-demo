@@ -398,12 +398,7 @@ async function enter(pw, name){
   localStorage.setItem("ra_pw", pw.trim()); localStorage.setItem("ra_name", ME);
   $("#login").classList.add("hidden"); $("#shell").classList.remove("hidden");
   $("#meName").textContent = ME + " 선생님";
-  IS_LEADER=false;
-  if(LEADERS.includes(ME.replace(/\s/g,""))){
-    let ok = localStorage.getItem("ra_leadok")===ME;
-    if(!ok){ const code=prompt("팀장 확인 코드를 넣어 주세요"); if(code && await sha256("rubric-lead|"+code.trim())===LEAD_HASH){ ok=true; localStorage.setItem("ra_leadok",ME); } else if(code!==null) toast("코드가 맞지 않아 채점위원 화면으로 들어갑니다"); }
-    IS_LEADER=ok;
-  }
+  IS_LEADER=true; // 12/5: 팀장·위원 화면 동일(제한 없음)
   document.body.classList.toggle("leader", IS_LEADER);
   const lm = IS_LEADER && localStorage.getItem("ra_lead")==="1"; $("#leadMode").checked=lm; document.body.classList.toggle("lead", lm);
   const mref = doc(db,"rooms",ROOM);
