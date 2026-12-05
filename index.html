@@ -601,13 +601,22 @@ function scoreDone(sc,g){ return critsOfGrade(g).filter(c=>sc&&sc.s&&sc.s[c.id]!
 function renderScoreNav(){
   const g=S.grade, L=pracOf(g), cs=critsOfGrade(g);
   let h=`<div class="gtabs">${GRADES.map(x=>`<button data-grade="${x}" class="${S.grade===x?"on":""}">${x}학년</button>`).join("")}</div>`;
-  h+= S.view==="score" ? `<div class="tip" style="margin-bottom:8px">연습 답안 ${L.length}개 · 학생을 골라 채점하세요</div>` : `<div class="tip" style="margin-bottom:8px">팀장 전용 · 학생별 채점자 간 비교</div>`;
-  h+=`<div class="slist">`+L.map(p=>{ const k=p.grade+"_"+p.no; const sc=myScore(g,p.no); const dn=scoreDone(sc,g);
+  const isDone=p=>cs.length&&scoreDone(myScore(g,p.no),g)===cs.length;
+  const nDone=L.filter(isDone).length, showDone=localStorage.getItem("ra_showdone")==="1";
+  let LV=L;
+  if(S.view==="score"){
+    h+=`<div class="tip" style="margin-bottom:6px">남은 답안 <b>${L.length-nDone}</b>개 · 완료 ${nDone}개</div>
+      <label class="tip" style="display:flex;gap:6px;align-items:center;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?"checked":""}> 완료한 답안도 보기 (다시 수정)</label>`;
+    if(!showDone) LV=L.filter(p=>!isDone(p)||(p.grade+"_"+p.no)===S.pSel);
+    if(L.length&&nDone===L.length&&!showDone) h+=`<div class="empty">🎉 모든 답안을 채점했습니다.<br>고치려면 「완료한 답안도 보기」를 켜세요.</div>`;
+  } else h+=`<div class="tip" style="margin-bottom:8px">팀장 전용 · 학생별 채점자 간 비교</div>`;
+  h+=`<div class="slist">`+LV.map(p=>{ const k=p.grade+"_"+p.no; const sc=myScore(g,p.no); const dn=scoreDone(sc,g);
     const right = S.view==="score" ? `<span class="prog ${dn===cs.length&&cs.length?"done":""}">${dn===cs.length&&cs.length?"✓ 완료":`${dn}/${cs.length}`}</span>` : `<span class="prog">${new Set(S.scores.filter(x=>x.grade===g&&x.no===p.no).map(x=>x.author)).size}명</span>`;
     return `<div class="st ${S.pSel===k?"on":""}" data-psel="${k}"><span class="n">${esc(p.no)}</span><span class="tip">${esc(p.label||"")}</span>${right}</div>`; }).join("")+`</div>`;
   if(!L.length) h+=`<div class="empty">이 학년 연습 답안이 없습니다.</div>`;
   const nav=$("#nav"); nav.innerHTML=h;
   nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{ S.grade=b.dataset.grade; localStorage.setItem("ra_grade",S.grade); S.pSel=null; S.consSt=null; render(); });
+  nav.querySelector("#showDone")?.addEventListener("change",e=>{ localStorage.setItem("ra_showdone",e.target.checked?"1":"0"); render(); });
   nav.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ S.pSel=b.dataset.psel; S.consSt=S.view==="cons"?S.pSel.split("_")[1]:null; if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
 }
 function renderScore(){
@@ -628,8 +637,10 @@ function renderScore(){
         <input data-memo="${c.id}" placeholder="메모 (판단 근거·애매한 점)" value="${esc(sc.memo?.[c.id]||"")}"></div></div>`; }
     h+=`</div>`; }
   const cs=critsOfGrade(g); const dn=scoreDone(sc,g);
-  const L=pracOf(g); const idx=L.findIndex(x=>x.no===p.no); const nx=L[idx+1];
-  h+=`<div class="totbar"><b>내 합계 ${tot} / ${max}</b><span class="tip">${dn}/${cs.length} 요소 채점</span>${nx?`<button class="pri" style="margin-left:auto" data-psel-next="${nx.grade}_${nx.no}">다음 학생 ${esc(nx.no)} →</button>`:`<span class="tip" style="margin-left:auto">마지막 학생입니다</span>`}</div>`;
+  const L=pracOf(g); const idx=L.findIndex(x=>x.no===p.no);
+  const undone=x=>x.no!==p.no&&!(cs.length&&scoreDone(myScore(g,x.no),g)===cs.length);
+  const nx=L.slice(idx+1).find(undone)||L.slice(0,idx).find(undone);
+  h+=`<div class="totbar"><b>내 합계 ${tot} / ${max}</b><span class="tip">${dn}/${cs.length} 요소 채점</span>${nx?`<button class="pri" style="margin-left:auto" data-psel-next="${nx.grade}_${nx.no}">다음 학생 ${esc(nx.no)} →</button>`:`<span class="tip" style="margin-left:auto">${dn===cs.length?"🎉 모든 답안 채점 완료":"남은 다른 답안이 없습니다"}</span>`}</div>`;
   const ae=document.activeElement, focusMemo=ae&&ae.dataset&&ae.dataset.memo, memoVal=focusMemo?ae.value:null;
   main.innerHTML=h;
   if(focusMemo){ const i=main.querySelector(`[data-memo="${focusMemo}"]`); if(i){ i.value=memoVal; i.focus(); } }
