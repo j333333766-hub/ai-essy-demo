@@ -150,7 +150,7 @@ header .vbtn{background:transparent;color:#fff;border:1px solid rgba(255,255,255
 header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 .slist .st{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px;background:#fff}
 .slist .st.on{border-color:var(--pri);background:var(--pri-soft)}
-.slist .st .n{font-weight:800}.slist .st .prog{margin-left:auto;font-size:12px;color:var(--sub)}
+.slist .st .n{font-weight:800;white-space:nowrap}#showDone{width:auto;margin:0;flex:none}.slist .st .prog{margin-left:auto;font-size:12px;color:var(--sub)}
 .slist .st .prog.done{color:var(--ok);font-weight:700}
 .qa{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#fff}
 .qa h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:center}
@@ -454,7 +454,7 @@ function renderPrac(){
   el.classList.remove("hidden");
   const groups={}; P.forEach((p,i)=>{ if(!String(p.no).startsWith(S.grade+"학년")) return; const m=String(p.no).match(/^(\S+학년)\s+(.*)$/); const g=m?m[1]:""; (groups[g]=groups[g]||[]).push({...p,short:m?m[2]:p.no,i}); });
   el.innerHTML=`<span class="pt">📝 연습채점 답안</span>`+Object.entries(groups).map(([g,arr])=>(g?`<span class="pg">${esc(g)}</span>`:"")+arr.map(p=>`<button class="pc ${p.kind==="경계"?"b":""}" title="${esc(p.note||"")}" data-pc="${p.i}"><b>${esc(p.short)}</b><small>${esc(p.kind||"")}${p.score?" · "+esc(p.score):""}</small></button>`).join("")).join("")+(S.meta.practiceNote?`<span class="pn">${esc(S.meta.practiceNote)}</span>`:"");
-  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const m=String(p.no).match(/(\d)학년\s+(\S+)/); if(m){ S.grade=m[1]; localStorage.setItem("ra_grade",m[1]); S.pSel=m[1]+"_"+m[2]; setView("score"); window.scrollTo(0,0);} });
+  el.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pc]; const m=String(p.no).match(/(\d)학년\s+(\S+)/); if(m){ S.grade=m[1]; localStorage.setItem("ra_grade",m[1]); S.pSel=m[1]+"_"+m[2]; S.expand.add(m[2]); setView("score"); setTimeout(()=>document.getElementById("sc-"+m[2])?.scrollIntoView({block:"start",behavior:"smooth"}),80);} });
 }
 const ZS=[0.85,1,1.15,1.3,1.5,1.75];
 function applyZoom(){ let z=+(localStorage.getItem("ra_zoom")||1); if(!ZS.includes(z)) z=1; document.documentElement.style.setProperty("--z",z); $("#zVal").textContent=Math.round(z*100)+"%"; }
@@ -467,7 +467,7 @@ function render(){
   if(!ROOM) return;
   ["Crit","Score","Cons"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
   renderPop(); renderRpop();
-  if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); renderScoreNav(); if(S.view==="score") renderScore(); else renderCons(); return; }
+  if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); if(S.view==="score"){ renderQNav(); renderScore(); } else { renderScoreNav(); renderCons(); } return; }
   { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
   renderPrac();
   renderNav(); renderMain();
@@ -619,40 +619,66 @@ function renderScoreNav(){
   nav.querySelector("#showDone")?.addEventListener("change",e=>{ localStorage.setItem("ra_showdone",e.target.checked?"1":"0"); render(); });
   nav.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ S.pSel=b.dataset.psel; S.consSt=S.view==="cons"?S.pSel.split("_")[1]:null; if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
 }
+S.sq=null; S.justDone=new Set(); S.expand=new Set();
+function qDone(p,it){ const cs=critsOf(it.id); const sc=myScore(p.grade,p.no); return cs.length>0 && cs.every(c=>sc&&sc.s&&sc.s[c.id]!==undefined&&sc.s[c.id]!==null); }
+function curQItem(){ const its=gradeItems(S.grade); let it=its.find(x=>qNoOf(x)===S.sq); if(!it){ it=its[0]; S.sq=it?qNoOf(it):null; } return it; }
+function renderQNav(){
+  const g=S.grade, L=pracOf(g), its=gradeItems(g); curQItem();
+  const showDone=localStorage.getItem("ra_showdone")==="1";
+  let h=`<div class="gtabs">${GRADES.map(x=>`<button data-grade="${x}" class="${S.grade===x?"on":""}">${x}학년</button>`).join("")}</div>
+    <div class="tip" style="margin-bottom:6px">하위 문항을 골라 연습 답안 ${L.length}명을 차례로 채점하세요</div>
+    <label class="tip" style="display:flex;gap:6px;align-items:center;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?"checked":""}> 완료한 답안도 보기 (다시 수정)</label><div class="slist">`;
+  for(const it of its){ const q=qNoOf(it); const dn=L.filter(p=>qDone(p,it)).length; const all=L.length&&dn===L.length;
+    h+=`<div class="st ${S.sq===q?"on":""}" data-sq="${q}"><span class="n">${g}-${q}번</span><span class="tip" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(String(it.title||"").replace(/^\d학년\s*\d번\s*·?\s*/,""))}</span><span class="prog ${all?"done":""}">${all?"✓ 완료":`${dn}/${L.length}`}</span></div>`; }
+  h+=`</div>`;
+  const nav=$("#nav"); nav.innerHTML=h;
+  nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{ S.grade=b.dataset.grade; localStorage.setItem("ra_grade",S.grade); S.sq=null; S.justDone.clear(); S.expand.clear(); render(); });
+  nav.querySelector("#showDone").onchange=e=>{ localStorage.setItem("ra_showdone",e.target.checked?"1":"0"); S.justDone.clear(); S.expand.clear(); render(); };
+  nav.querySelectorAll("[data-sq]").forEach(b=>b.onclick=()=>{ S.sq=b.dataset.sq; S.justDone.clear(); S.expand.clear(); if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
+}
 function renderScore(){
-  const main=$("#main"), g=S.grade; const p=S.practice.find(x=>x.grade+"_"+x.no===S.pSel && x.grade===g);
-  if(!p){ const L=pracOf(g), cs=critsOfGrade(g); const done=L.filter(x=>cs.length&&scoreDone(myScore(g,x.no),g)===cs.length).length;
-    main.innerHTML=`<div class="card"><h2 style="margin-top:0">✏️ ${g}학년 연습 채점</h2>
-    <ol style="padding-left:20px;margin:0;line-height:1.9"><li>왼쪽에서 학생(관리번호)을 고릅니다.</li><li>답안을 읽고 평가요소마다 <b>점수 단추</b>를 누릅니다. 판단이 애매하면 <b>메모</b>에 이유를 적어 주세요.</li><li>위의 <b>「📄 문항·채점기준표」</b>를 누르면 문항과 채점기준표·예시답안이 떠 있는 창으로 열립니다. 제목줄을 끌어 원하는 곳에 두고, 오른쪽 아래 모서리로 크기를 바꿀 수 있어요.</li><li>점수는 누르는 즉시 저장되며 <b>다른 선생님 점수는 보이지 않습니다</b>(독립 채점).</li><li>채점기준·예시답안을 고쳐야겠다 싶으면 <b>「💬 검토의견」</b>에 적어 주세요.</li></ol>
-    <p class="tip" style="margin-bottom:0">내 진행: ${done} / ${L.length}명 완료</p></div>`; return; }
-  const sc=myScore(g,p.no)||{s:{},memo:{}}; const its=gradeItems(g);
-  let tot=0, max=0;
-  let h=`<div class="card"><div class="kv"><span><b>${esc(p.label||p.no)}</b></span><span class="tip">${g}학년 연습 답안 · ${esc(ME)} 선생님 채점</span></div></div>`;
-  for(const it of its){ const q=qNoOf(it); const cs=critsOf(it.id);
-    h+=`<div class="qa"><h3>${esc(it.title)} <button class="sm" data-openpop="${q}">📄 문항·기준 보기</button><button class="sm" data-openrpop="${q}">💬 이 문항 검토의견</button></h3>
-      <div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`;
-    for(const c of cs){ const lv=levelsOf(c); const cur=sc.s?.[c.id]; const mx=Math.max(...lv,0); max+=mx; if(cur!==undefined&&cur!==null) tot+=+cur;
-      h+=`<div class="sc-row"><div class="el">${esc(c.element||"채점기준")} <span class="tip">(${mx}점)</span></div>
-        <div class="pts">${lv.map(v=>`<button data-pt="${c.id}" data-v="${v}" class="${cur===v?"on":""}">${v}점</button>`).join("")}
-        <input data-memo="${c.id}" placeholder="메모 (판단 근거·애매한 점)" value="${esc(sc.memo?.[c.id]||"")}"></div></div>`; }
-    h+=`</div>`; }
-  const cs=critsOfGrade(g); const dn=scoreDone(sc,g);
-  const L=pracOf(g); const idx=L.findIndex(x=>x.no===p.no);
-  const undone=x=>x.no!==p.no&&!(cs.length&&scoreDone(myScore(g,x.no),g)===cs.length);
-  const nx=L.slice(idx+1).find(undone)||L.slice(0,idx).find(undone);
-  h+=`<div class="totbar"><b>내 합계 ${tot} / ${max}</b><span class="tip">${dn}/${cs.length} 요소 채점</span>${nx?`<button class="pri" style="margin-left:auto" data-psel-next="${nx.grade}_${nx.no}">다음 학생 ${esc(nx.no)} →</button>`:`<span class="tip" style="margin-left:auto">${dn===cs.length?"🎉 모든 답안 채점 완료":"남은 다른 답안이 없습니다"}</span>`}</div>`;
+  const main=$("#main"), g=S.grade, L=pracOf(g), it=curQItem();
+  if(!it){ main.innerHTML=`<div class="card">문항이 없습니다.</div>`; return; }
+  const q=qNoOf(it), cs=critsOf(it.id), showDone=localStorage.getItem("ra_showdone")==="1";
+  const dnAll=L.filter(p=>qDone(p,it)).length;
+  let h=`<div class="card"><div class="kv" style="flex-wrap:wrap;gap:8px"><b>${esc(it.title)}</b>
+    <button class="sm" data-openpop="${q}">📄 문항·기준 보기</button><button class="sm" data-openrpop="${q}">💬 이 문항 검토의견</button>
+    <span class="tip" style="margin-left:auto">완료 ${dnAll} / ${L.length}명 · 다른 선생님 점수는 보이지 않습니다</span></div></div>`;
+  let shown=0;
+  for(const p of L){ const done=qDone(p,it); const sc=myScore(g,p.no)||{s:{},memo:{}};
+    if(done && !showDone && !S.expand.has(p.no)){
+      if(S.justDone.has(p.no)){ h+=`<div class="qa" id="sc-${p.no}" style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#f0faf4"><b>${esc(p.no)}</b><span class="prog done" style="color:var(--ok);font-weight:700">✓ 채점 완료</span><button class="ghost sm" data-expand="${p.no}" style="margin-left:auto">다시 보기</button></div>`; }
+      continue; }
+    shown++;
+    let tot=0, mxs=0;
+    let rows=cs.map(c=>{ const lv=levelsOf(c); const cur=sc.s?.[c.id]; const mx=Math.max(...lv,0); mxs+=mx; if(cur!==undefined&&cur!==null) tot+=+cur;
+      return `<div class="sc-row"><div class="el">${esc((c.element||"").split("›").pop().trim()||c.element||"채점기준")} <span class="tip">(${mx}점)</span></div>
+        <div class="pts">${lv.map(v=>`<button data-pt="${p.no}|${c.id}" data-v="${v}" class="${cur===v?"on":""}">${v}점</button>`).join("")}
+        <input data-memo="${p.no}|${c.id}" placeholder="메모 (판단 근거·애매한 점)" value="${esc(sc.memo?.[c.id]||"")}"></div></div>`; }).join("");
+    h+=`<div class="qa" id="sc-${p.no}"><h3><span>${esc(p.no)}</span><span class="tip">${esc(p.label||"")}</span><span class="tip" style="margin-left:auto">${done?"✓ 완료 · ":""}${tot} / ${mxs}점</span></h3>
+      <div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>${rows}</div>`; }
+  if(!shown && !L.filter(p=>S.justDone.has(p.no)&&qDone(p,it)).length){
+    const its=gradeItems(g); const nx=its.find(x=>L.some(p=>!qDone(p,x)));
+    h+=`<div class="card" style="text-align:center"><p style="font-size:17px">🎉 ${g}-${q}번은 ${L.length}명 모두 채점했습니다.</p>
+      ${nx?`<button class="pri" data-gosq="${qNoOf(nx)}">${g}-${qNoOf(nx)}번 채점하러 가기 →</button>`:`<p class="tip">이 학년의 모든 하위 문항을 채점했습니다. 수고하셨습니다!</p>`}
+      <p class="tip">고치려면 왼쪽 「완료한 답안도 보기」를 켜세요.</p></div>`; }
   const ae=document.activeElement, focusMemo=ae&&ae.dataset&&ae.dataset.memo, memoVal=focusMemo?ae.value:null;
   main.innerHTML=h;
   if(focusMemo){ const i=main.querySelector(`[data-memo="${focusMemo}"]`); if(i){ i.value=memoVal; i.focus(); } }
-  const save=async patch=>{ const id=scoreId(g,p.no,ME); const base=myScore(g,p.no)||{s:{},memo:{}};
-    const d={grade:g,no:p.no,author:ME,s:{...(base.s||{}),...(patch.s||{})},memo:{...(base.memo||{}),...(patch.memo||{})},updatedAt:serverTimestamp()};
+  const save=async(no,patch)=>{ const id=scoreId(g,no,ME); const base=myScore(g,no)||{s:{},memo:{}};
+    const d={grade:g,no,author:ME,s:{...(base.s||{}),...(patch.s||{})},memo:{...(base.memo||{}),...(patch.memo||{})},updatedAt:serverTimestamp()};
     d.total=Object.values(d.s).reduce((a,b)=>a+(+b||0),0);
     await setDoc(dref("scores",id),d); };
-  main.querySelectorAll("[data-pt]").forEach(b=>b.onclick=async()=>{ const cur=(myScore(g,p.no)?.s||{})[b.dataset.pt]; const v=+b.dataset.v; await save({s:{[b.dataset.pt]: cur===v?null:v}}); });
-  main.querySelectorAll("[data-memo]").forEach(i=>i.onchange=async()=>{ await save({memo:{[i.dataset.memo]:i.value.trim()}}); toast("메모 저장"); });
+  main.querySelectorAll("[data-pt]").forEach(b=>b.onclick=async()=>{ const [no,cid]=b.dataset.pt.split("|"); const p=L.find(x=>x.no===no); const was=qDone(p,it);
+    const cur=(myScore(g,no)?.s||{})[cid]; const v=+b.dataset.v; const nv=cur===v?null:v;
+    const test={...(myScore(g,no)?.s||{}),[cid]:nv}; const willDone=cs.every(c=>test[c.id]!==undefined&&test[c.id]!==null);
+    if(!was&&willDone){ S.justDone.add(no); S.expand.delete(no); }
+    await save(no,{s:{[cid]:nv}}); });
+  main.querySelectorAll("[data-memo]").forEach(i=>i.onchange=async()=>{ const [no,cid]=i.dataset.memo.split("|"); await save(no,{memo:{[cid]:i.value.trim()}}); toast("메모 저장"); });
+  main.querySelectorAll("[data-expand]").forEach(b=>b.onclick=()=>{ S.expand.add(b.dataset.expand); S.justDone.delete(b.dataset.expand); render(); });
   main.querySelectorAll("[data-openpop]").forEach(b=>b.onclick=()=>openPop(b.dataset.openpop));
   main.querySelectorAll("[data-openrpop]").forEach(b=>b.onclick=()=>openRpop(b.dataset.openrpop));
-  main.querySelector("[data-psel-next]")?.addEventListener("click",e=>{ S.pSel=e.target.dataset.pselNext; render(); scrollTo(0,0); });
+  main.querySelector("[data-gosq]")?.addEventListener("click",e=>{ S.sq=e.target.dataset.gosq; S.justDone.clear(); S.expand.clear(); render(); scrollTo(0,0); });
 }
 
 /* ---------- 채점 일관성 (팀장) ---------- */
