@@ -218,6 +218,18 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   main{padding:14px 12px 80px}
   header{flex-wrap:wrap}
 }
+
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}
+.rev-col{border:1px solid #d6dde8;border-radius:10px;padding:10px 12px;background:#fff}
+.rev-col h4{margin:0 0 8px;font-size:calc(14px*var(--z,1))}
+.rev-col.before h4{color:#8a94a6}.rev-col.after{border-color:#2f6fd6;background:#f6f9ff}.rev-col.after h4{color:#2f6fd6}
+.rev-line{white-space:pre-wrap;line-height:1.75;margin:0 0 8px;font-size:calc(14px*var(--z,1))}
+.rev-col del{background:#ffe1e1;color:#a33;text-decoration:line-through}
+.rev-col ins{background:#d9f5df;color:#11692b;text-decoration:none;font-weight:600}
+.rev-basis{background:#fffbe8;border:1px solid #f0dd9a;border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:calc(13.5px*var(--z,1));line-height:1.7;white-space:pre-wrap}
+.rev-same{color:#8a94a6;font-size:calc(13px*var(--z,1))}
+.rev-sub{margin:14px 0 4px;font-weight:700}
+.rev-chg{display:inline-block;background:#eef3fb;border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:calc(12.5px*var(--z,1))}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -283,6 +295,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <button class="vbtn" id="vScore">✏️ 연습 채점</button>
   <button class="vbtn" id="rpopBtn">💬 검토의견</button>
   <button class="vbtn leader-only" id="vCrit">🗂 의견 모아보기</button>
+  <button class="vbtn" id="vRev">🔁 기준 조정안(전·후)</button>
   <button class="vbtn" id="popBtn">📄 문항·채점기준표</button>
   <span class="zbox" title="글자 크기"><button id="zDown">가−</button><span id="zVal">100%</span><button id="zUp">가+</button></span>
   <button class="vbtn leader-only" id="vCons">📊 채점 일관성</button>
@@ -394,7 +407,7 @@ const tsv = ts => ts?.toMillis ? ts.toMillis() : Date.now()+1e9;
 async function sha256(s){ const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 
 let ROOM=null, ME="", unsubs=[];
-const S = { items:[], criteria:[], opinions:[], replies:[], practice:[], scores:[], meta:{} , sel:null, view:"score", pSel:null, popQ:"1" };
+const S = { items:[], criteria:[], opinions:[], replies:[], practice:[], scores:[], revisions:[], meta:{} , sel:null, view:"score", pSel:null, popQ:"1" };
 const LEADERS=["조창현","정지은","오정민"];
 const LEAD_HASH="46a60e21f7f8810b05f97355f2256eb6996dcb1079a266f1be3609042d3db0f3";
 let IS_LEADER=false;
@@ -416,7 +429,7 @@ const writeBatch = d => { const b=_writeBatch(d), q=[]; const S0=b.set.bind(b), 
   b.commit=async()=>{ const x=await C0(); q.forEach(([op,r,dd])=>logW(op,r,dd)); return x; }; return b; };
 async function exportAll(){
   toast("기록을 모으는 중…");
-  const names=["items","criteria","opinions","replies","practice","scores","log"]; const out={room:S.meta?.title||"", exportedAt:new Date().toISOString(), meta:S.meta||{}};
+  const names=["items","criteria","opinions","replies","practice","scores","revisions","log"]; const out={room:S.meta?.title||"", exportedAt:new Date().toISOString(), meta:S.meta||{}};
   for(const n of names){ const snap=await getDocs(col(n)); out[n]=snap.docs.map(d=>{ const v=d.data(); for(const k in v){ if(v[k]&&typeof v[k].toDate==="function") v[k]=v[k].toDate().toISOString(); } return {id:d.id,...v}; }); }
   const blob=new Blob([JSON.stringify(out,null,1)],{type:"application/json"}); const a=document.createElement("a");
   a.href=URL.createObjectURL(blob); a.download=`채점기준조정_전체기록_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"")}.json`; a.click(); toast("내려받았습니다");
@@ -440,7 +453,7 @@ async function enter(pw, name){
     if(!lm && IS_LEADER){ $("#leadMode").checked=true; setLead(true); }
   }
   unsubs.push(onSnapshot(mref, s => { S.meta=s.data()||{}; $("#roomTitle").textContent=S.meta.title||"채점기준 조정 협의"; document.title=(S.meta.title||"채점기준 조정")+" · 협의"; renderPrac(); }));
-  for(const n of ["items","criteria","opinions","replies","practice","scores"]){
+  for(const n of ["items","criteria","opinions","replies","practice","scores","revisions"]){
     unsubs.push(onSnapshot(col(n), snap => { S[n]=snap.docs.map(d=>({id:d.id,...d.data()})); render(); }, e => { console.error(e); toast("연결 오류: "+e.code); }));
   }
   const h = location.hash.slice(1); if(h) S.sel=h;
@@ -488,12 +501,52 @@ $("#zUp").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=Z
 $("#zDown").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=ZS.indexOf(z); localStorage.setItem("ra_zoom", ZS[Math.max(0,(i<0?1:i)-1)]); applyZoom(); };
 applyZoom();
 $("#btnExport").onclick=()=>exportAll();
+
+/* ---------- 기준 조정안 전·후 비교 ---------- */
+function revTok(t){ return String(t||"").split(/(\s+)/).filter(x=>x!==""); }
+function revDiff(a,b){ const A=revTok(a),B=revTok(b),n=A.length,m=B.length;
+  if(n*m>250000) return {a:esc(a),b:esc(b)};
+  const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,oa="",ob="";
+  while(i<n&&j<m){ if(A[i]===B[j]){ oa+=esc(A[i]); ob+=esc(B[j]); i++; j++; } else if(L[i+1][j]>=L[i][j+1]){ oa+="<del>"+esc(A[i])+"</del>"; i++; } else { ob+="<ins>"+esc(B[j])+"</ins>"; j++; } }
+  while(i<n){ oa+="<del>"+esc(A[i])+"</del>"; i++; } while(j<m){ ob+="<ins>"+esc(B[j])+"</ins>"; j++; }
+  return {a:oa.replace(/<\/del>(\s*)<del>/g,"$1"),b:ob.replace(/<\/ins>(\s*)<ins>/g,"$1")}; }
+function revPair(title,before,after){
+  if((before||"")===(after||"")) return `<div class="rev-sub">${esc(title)}</div><div class="rev-same">변경 없음</div><div class="rev-grid"><div class="rev-col before"><h4>현재</h4><div class="rev-line">${esc(before)}</div></div><div class="rev-col after"><h4>조정안</h4><div class="rev-line">${esc(after)}</div></div></div>`;
+  const bl=String(before||"").split("\n"), al=String(after||"").split("\n"); const N=Math.max(bl.length,al.length); let hb="",ha="";
+  const key=l=>(l.match(/^\s*\[?(\d)점/)||[])[1];
+  const used=new Set();
+  for(const a of al){ const k=key(a); let bi=bl.findIndex((b,ix)=>!used.has(ix)&&k&&key(b)===k); if(bi<0) bi=bl.findIndex((b,ix)=>!used.has(ix)&&!k&&!key(b));
+    if(bi>=0){ used.add(bi); const d=revDiff(bl[bi],a); ha+=`<div class="rev-line">${d.b}</div>`; } else ha+=`<div class="rev-line"><ins>${esc(a)}</ins></div>`; }
+  bl.forEach((b,ix)=>{ const a=al.find(x=>key(x)&&key(x)===key(b)); if(a!==undefined&&key(b)) hb+=`<div class="rev-line">${revDiff(b,a).a}</div>`; else if(used.has(ix)){ const k=al.find(x=>!key(x)); hb+=`<div class="rev-line">${k!==undefined?revDiff(b,k).a:esc(b)}</div>`; } else hb+=`<div class="rev-line"><del>${esc(b)}</del></div>`; });
+  return `<div class="rev-sub">${esc(title)}</div><div class="rev-grid"><div class="rev-col before"><h4>현재</h4>${hb}</div><div class="rev-col after"><h4>조정안</h4>${ha}</div></div>`; }
+function revList(){ return S.revisions.filter(r=>String(r.grade)===S.grade).sort((a,b)=>(a.order||0)-(b.order||0)); }
+function renderRevNav(){ const L=revList(); if(!S.revSel||!L.find(r=>r.id===S.revSel)) S.revSel=L[0]?.id||null;
+  $("#nav").innerHTML=`<div class="tabs">${["1","2"].map(g=>`<button class="gtab ${S.grade===g?"on":""}" data-revg="${g}">${g}학년</button>`).join("")}</div>`+
+   (L.length?L.map(r=>`<button class="navi ${r.id===S.revSel?"on":""}" data-rev="${r.id}"><b>${esc(r.qLabel||"")}</b> ${esc(r.elementShort||"")}${r.changed?` <span class="rev-chg">조정</span>`:` <span class="rev-same">변경 없음</span>`}</button>`).join(""):`<div class="tip">이 학년은 아직 조정안이 없습니다.</div>`);
+  $("#nav").querySelectorAll("[data-revg]").forEach(b=>b.onclick=()=>{ S.grade=b.dataset.revg; localStorage.setItem("ra_grade",S.grade); S.revSel=null; render(); });
+  $("#nav").querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{ S.revSel=b.dataset.rev; render(); }); }
+function renderRev(){ const r=S.revisions.find(x=>x.id===S.revSel); const M=$("#main");
+  if(!r){ M.innerHTML=`<div class="tip">왼쪽에서 평가요소를 고르세요.</div>`; return; }
+  let h=`<h2 style="margin:4px 0">${esc(r.qLabel||"")} · ${esc(r.element||"")}</h2>`;
+  h+=`<div class="tip">빨간 취소선 = 지움, 초록 = 새로 넣음. 이 화면은 <b>조정안 비교용</b>이며 시스템의 채점기준표는 아직 바꾸지 않았습니다.</div>`;
+  if(r.basis) h+=`<div class="rev-basis"><b>📌 조정 근거</b>\n${esc(r.basis)}</div>`;
+  h+=revPair("수행 특성",r.beforeText,r.afterText);
+  const bx=r.beforeEx||[], ax=r.afterEx||[]; const n=Math.max(bx.length,ax.length);
+  for(let i=0;i<n;i++){ const lab=((ax[i]||bx[i]||"").match(/^\[[^\]]+\]/)||["예시답안"])[0]; h+=revPair("예시답안 "+lab,bx[i]||"",ax[i]||""); }
+  if(r.scoreChanges) h+=`<div class="rev-sub">점수가 바뀐 연습 답안</div><div class="rev-basis">${esc(r.scoreChanges)}</div>`;
+  if(r.open) h+=`<div class="rev-sub">남은 쟁점</div><div class="rev-basis" style="background:#fff4f4;border-color:#f0b4b4">${esc(r.open)}</div>`;
+  h+=`<div style="margin-top:14px"><button class="sm" id="revOp">💬 이 조정안에 검토의견 쓰기</button></div>`;
+  M.innerHTML=h; const bo=$("#revOp"); if(bo) bo.onclick=()=>{ if(typeof openRpop==="function") openRpop(r.qNo); else $("#rpopBtn").click(); };
+  window.scrollTo(0,0); }
 function setView(v){ S.view=v; render(); }
-$("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score"); $("#vCons").onclick=()=>{ if(IS_LEADER) setView("cons"); };
+$("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score"); $("#vCons").onclick=()=>{ if(IS_LEADER) setView("cons"); }; $("#vRev").onclick=()=>setView("rev");
 function render(){
   if(!ROOM) return;
-  ["Crit","Score","Cons"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
+  ["Crit","Score","Cons","Rev"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
   renderPop(); renderRpop(); if(typeof renderApop==="function") renderApop();
+  if(S.view==="rev"){ renderPrac(); renderRevNav(); renderRev(); return; }
   if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); if(S.view==="score"){ renderQNav(); renderScore(); } else { renderScoreNav(); renderCons(); } return; }
   { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
   renderPrac();
