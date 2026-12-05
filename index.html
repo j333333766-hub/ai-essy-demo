@@ -617,7 +617,7 @@ async function sendQuick(t){
 }
 
 /* ---------- 연습 채점 ---------- */
-const pracOf = g => S.practice.filter(p=>p.grade===g).sort((a,b)=>(a.order||0)-(b.order||0));
+const pracOf = g => S.practice.filter(p=>p.grade===g&&!p.removed).sort((a,b)=>(a.order||0)-(b.order||0));
 const gradeItems = g => itemsSorted().filter(it=>it.grade===g);
 const qNoOf = it => { const m=String(it.title||"").match(/(\d)번/); return m?m[1]:String((it.order||0)%10); };
 const levelsOf = c => { const lv=[...new Set([...String(c.text||"").matchAll(/(?:^|\n)\s*(\d+)\s*점\s*:/g)].map(m=>+m[1]))].sort((a,b)=>b-a); if(lv.length) return lv; const mx=+c.score||0; return Array.from({length:mx+1},(_,i)=>mx-i); };
