@@ -173,6 +173,25 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 .tgt.ex{background:#e5f5ec;color:var(--ok)}.tgt.q{background:#fdf1e4;color:var(--warn)}
 #pop{position:fixed;z-index:50;top:90px;right:24px;width:min(520px,92vw);height:min(70vh,640px);background:#fff;border:1px solid #9aa6bd;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.25);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:220px}
 #pop.hidden{display:none}
+#rpop{position:fixed;z-index:51;top:110px;left:24px;width:min(560px,94vw);height:min(78vh,720px);background:#fff;border:1px solid #9aa6bd;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.25);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:240px}
+#rpop.hidden{display:none}
+#rpop .ph{background:#0f6b5c;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none;flex-wrap:wrap}
+#rpop .ph b{margin-right:auto}
+#rpop .ph button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:3px 9px;border-radius:7px;cursor:pointer}
+#rpop .ph button.on{background:#fff;color:#0f6b5c;font-weight:800}
+#rpop .pb{overflow:auto;padding:12px 14px;flex:1;font-size:14px;zoom:var(--z,1)}
+.rsec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.rsec.c{border-top:4px solid var(--pri)}.rsec.e{border-top:4px solid var(--ok)}
+.rsec h4{margin:0 0 8px;font-size:15px}
+.rsec select,.rsec textarea,.rsec input{width:100%;box-sizing:border-box;margin-bottom:6px}
+.rsec textarea{min-height:76px}
+.rrow{display:flex;gap:6px}.rrow input{flex:1}
+.rlist .ri{border-top:1px dashed var(--line);padding:8px 0}
+.rlist .ri .h{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.rlist .ri .h b{color:var(--ink,#222)}
+.rlist .ri .t{white-space:pre-wrap;margin:4px 0}
+.rlist .ri .rp2{font-size:13px;background:#f6f7fa;border-radius:6px;padding:4px 8px;margin-top:3px}
+.rlist .ri .rbx{display:flex;gap:4px;margin-top:4px}.rlist .ri .rbx input{flex:1;margin:0}
 #pop .ph{background:var(--navy);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
 #pop .ph b{margin-right:auto}
 #pop .ph button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:3px 9px;border-radius:7px;cursor:pointer}
@@ -199,12 +218,12 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 <script>
 (function(){
   let busy=false, pend=false, obs;
-  const targets=()=>["main","popBody"].map(id=>document.getElementById(id)).filter(Boolean);
+  const targets=()=>["main","popBody","rpopBody"].map(id=>document.getElementById(id)).filter(Boolean);
   function typeset(){
     if(!window.renderMathInElement){ setTimeout(typeset,300); return; }
     busy=true; obs&&obs.disconnect();
     for(const el of targets()){
-      el.querySelectorAll(".ansbox,.qt,.lv,.ex,.prop,.reason,.ans,.memo").forEach(x=>{
+      el.querySelectorAll(".ansbox,.qt,.lv,.ex,.prop,.reason,.ans,.memo,.ri .t,.rp2").forEach(x=>{
         if(!/\\\(|\$\$/.test(x.textContent)) return;
         try{ renderMathInElement(x,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false,strict:"ignore",macros:{"\\frac":"\\dfrac"}}); }catch(e){}
       });
@@ -254,7 +273,8 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <h1 id="roomTitle" title="팀장 모드에서 눌러 이름 바꾸기">채점기준 조정 협의</h1>
   <span class="me" id="meName"></span>
   <button class="vbtn" id="vScore">✏️ 연습 채점</button>
-  <button class="vbtn" id="vCrit">💬 검토의견</button>
+  <button class="vbtn" id="rpopBtn">💬 검토의견</button>
+  <button class="vbtn leader-only" id="vCrit">🗂 의견 모아보기</button>
   <button class="vbtn" id="popBtn">📄 문항·채점기준표</button>
   <span class="zbox" title="글자 크기"><button id="zDown">가−</button><span id="zVal">100%</span><button id="zUp">가+</button></span>
   <button class="vbtn leader-only" id="vCons">📊 채점 일관성</button>
@@ -263,6 +283,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <button class="ghost" id="btnOut">나가기</button>
 </header>
 <div id="prac" class="hidden"></div>
+<div id="rpop" class="hidden"><div class="ph"><b>💬 검토의견</b><span id="rpopTabs"></span><button id="rpopX">✕</button></div><div class="pb" id="rpopBody"></div></div>
 <div id="pop" class="hidden"><div class="ph"><b>📄 문항·채점기준표</b><span id="popTabs"></span><button id="popX">✕</button></div><div class="pb" id="popBody"></div></div>
 <div id="app">
   <nav id="nav"></nav>
@@ -445,7 +466,7 @@ $("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score
 function render(){
   if(!ROOM) return;
   ["Crit","Score","Cons"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
-  renderPop();
+  renderPop(); renderRpop();
   if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); renderScoreNav(); if(S.view==="score") renderScore(); else renderCons(); return; }
   { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
   renderPrac();
@@ -503,6 +524,71 @@ function renderPop(){
     <h4>채점기준표</h4>`+cs.map(c=>`<div><b>${esc(c.element||"")}</b> <span class="tip">(${esc(c.score||"")}점)</span><div class="lv">${esc(c.text)}</div>${(c.examples||[]).length?`<div class="tip">예시답안</div><div class="ex">${(c.examples||[]).map(esc).join("\n\n")}</div>`:""}</div>`).join("");
 }
 
+
+/* ---------- 검토의견 창 ---------- */
+function makeDraggable(box){ const ph=box.querySelector(".ph"); let sx,sy,ox,oy,drag=false;
+  ph.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; drag=true; ph.setPointerCapture(e.pointerId); const r=box.getBoundingClientRect(); sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; box.style.right="auto"; });
+  ph.addEventListener("pointermove",e=>{ if(!drag) return; box.style.left=Math.max(0,Math.min(innerWidth-80,ox+e.clientX-sx))+"px"; box.style.top=Math.max(0,Math.min(innerHeight-40,oy+e.clientY-sy))+"px"; });
+  ph.addEventListener("pointerup",()=>drag=false); }
+makeDraggable($("#rpop"));
+S.rpopQ="1"; let rpopKey="";
+$("#rpopBtn").onclick=()=>{ const h=$("#rpop").classList.toggle("hidden"); if(!h){ rpopKey=""; renderRpop(); } };
+$("#rpopX").onclick=()=>$("#rpop").classList.add("hidden");
+function openRpop(q){ S.rpopQ=q; rpopKey=""; $("#rpop").classList.remove("hidden"); renderRpop(); }
+function rpopItem(){ const its=gradeItems(S.grade); return its.find(x=>qNoOf(x)===S.rpopQ)||its[0]; }
+function renderRpop(){
+  const box=$("#rpop"); if(box.classList.contains("hidden")) return;
+  const its=gradeItems(S.grade);
+  $("#rpopTabs").innerHTML=its.map(it=>{ const q=qNoOf(it); return `<button data-rq="${q}" class="${S.rpopQ===q?"on":""}">${S.grade}-${q}번</button>`; }).join("");
+  $("#rpopTabs").querySelectorAll("[data-rq]").forEach(b=>b.onclick=()=>{ S.rpopQ=b.dataset.rq; rpopKey=""; renderRpop(); });
+  const it=rpopItem(); const body=$("#rpopBody");
+  if(!it){ body.innerHTML=`<div class="tip">문항이 없습니다.</div>`; rpopKey=""; return; }
+  const cs=critsOf(it.id); const key=S.grade+"|"+it.id+"|"+cs.map(c=>c.id).join(",");
+  if(key!==rpopKey){
+    rpopKey=key;
+    const opts=cs.map(c=>`<option value="${c.id}">${esc((c.element||"").split("›").pop().trim()||c.element||"채점기준")}</option>`).join("");
+    const sec=(t,cls,title,ph)=>`<div class="rsec ${cls}"><h4>${title}</h4>
+      <select data-rf-crit="${t}">${opts}</select>
+      <textarea data-rf-text="${t}" placeholder="${ph}"></textarea>
+      <div class="rrow"><input data-rf-ans="${t}" placeholder="관련 학생 답안 번호 (선택, 예: 0240, 0071)"><button class="pri" data-rf-send="${t}">올리기</button></div>
+      <div class="rlist" data-rlist="${t}"></div></div>`;
+    body.innerHTML=`<div class="tip" style="margin-bottom:10px"><b>${esc(it.title)}</b><br>평가요소를 고르고 의견을 적어 올리세요. 다른 선생님 의견에 👍·댓글도 달 수 있어요.</div>`+
+      sec("crit","c","📏 채점기준 검토의견","예) 「단순 계산 실수」의 범위를 ○○까지로 명시하면 좋겠습니다. 이유: …")+
+      sec("ex","e","📝 예시답안 검토의견","예) 1−(0.28+0.18) 방식의 풀이도 예시답안에 추가하면 좋겠습니다. 이유: …");
+    body.querySelectorAll("[data-rf-send]").forEach(b=>b.onclick=()=>sendQuick(b.dataset.rfSend));
+  }
+  // 목록 다시 그리기 (입력 중인 댓글 보존)
+  const ae=document.activeElement, aKey=ae&&ae.dataset&&ae.dataset.rpIn, aVal=aKey?ae.value:null;
+  const ids=new Set(cs.map(c=>c.id));
+  for(const t of ["crit","ex"]){
+    const L=S.opinions.filter(o=>ids.has(o.criterionId)&&(o.target||"crit")===t&&(!o.hidden||IS_LEADER)).sort((a,b)=>(a.createdAt?.seconds||9e9)-(b.createdAt?.seconds||9e9));
+    const el=body.querySelector(`[data-rlist="${t}"]`); if(!el) continue;
+    el.innerHTML = L.length? L.map(o=>{ const c=cs.find(x=>x.id===o.criterionId)||{}; const likes=o.likes||[]; const reps=repsOf(o.id);
+      const txt=o.quick?(o.reason||""):[(o.proposal&&o.proposal.trim()!==((t==="ex"?(c.examples||[]).join("\n\n"):c.text)||"").trim())?"[제안 문구]\n"+o.proposal:"", o.reason?"[이유] "+o.reason:""].filter(Boolean).join("\n");
+      return `<div class="ri"><div class="h"><b>${esc(o.author)}</b><span>${esc((c.element||"").split("›").pop().trim())}</span><span>${fmt(o.createdAt)}</span>
+        ${(o.answers||[]).length?`<span class="tgt">답안 ${(o.answers||[]).map(a=>esc(String(a.label||"").replace(/^M\d-MAT-/,""))).join(", ")}</span>`:""}
+        <button class="ghost sm" data-rlike="${o.id}">👍 ${likes.length||""}</button>${o.author===ME||IS_LEADER?`<button class="ghost sm" data-rdel="${o.id}">삭제</button>`:""}</div>
+        <div class="t">${esc(txt)}</div>
+        ${reps.map(r=>`<div class="rp2"><b>${esc(r.author)}</b> ${esc(r.text)}</div>`).join("")}
+        <div class="rbx"><input data-rp-in="${o.id}" placeholder="댓글 (Enter로 올리기)"><button class="sm" data-rp-send="${o.id}">댓글</button></div></div>`; }).join("")
+      : `<div class="tip" style="padding-top:6px">아직 의견이 없습니다.</div>`;
+  }
+  if(aKey){ const i=body.querySelector(`[data-rp-in="${aKey}"]`); if(i){ i.value=aVal; i.focus(); } }
+  body.querySelectorAll("[data-rlike]").forEach(b=>b.onclick=async()=>{ const o=S.opinions.find(x=>x.id===b.dataset.rlike); const on=(o.likes||[]).includes(ME); await updateDoc(dref("opinions",o.id),{likes: on?arrayRemove(ME):arrayUnion(ME)}); });
+  body.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=async()=>{ if(!confirm("이 의견을 지울까요?")) return; const b2=writeBatch(db); b2.delete(dref("opinions",b.dataset.rdel)); repsOf(b.dataset.rdel).forEach(r=>b2.delete(dref("replies",r.id))); await b2.commit(); });
+  const sendRp=async id=>{ const i=body.querySelector(`[data-rp-in="${id}"]`); const t=i.value.trim(); if(!t) return; i.value=""; i.blur(); await addDoc(col("replies"),{opinionId:id, author:ME, text:t, stance:null, createdAt:serverTimestamp()}); };
+  body.querySelectorAll("[data-rp-send]").forEach(b=>b.onclick=()=>sendRp(b.dataset.rpSend));
+  body.querySelectorAll("[data-rp-in]").forEach(i=>i.onkeydown=e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); sendRp(i.dataset.rpIn); } });
+}
+async function sendQuick(t){
+  const body=$("#rpopBody"); const ta=body.querySelector(`[data-rf-text="${t}"]`), sel=body.querySelector(`[data-rf-crit="${t}"]`), an=body.querySelector(`[data-rf-ans="${t}"]`);
+  const text=ta.value.trim(); if(!text) return toast("의견을 적어 주세요");
+  const it=rpopItem(); const q=qNoOf(it);
+  const answers=(an.value.match(/\d{3,4}/g)||[]).map(n=>{ n=n.padStart(4,"0"); const p=S.practice.find(x=>x.grade===S.grade&&x.no===n); return {label:(p&&p.label)||n, judge:"", text:p?((p.answers||{})[q]||""):""}; });
+  await addDoc(col("opinions"),{criterionId:sel.value, author:ME, target:t, quick:true, proposal:"", score:"", reason:text, answers, likes:[], createdAt:serverTimestamp()});
+  ta.value=""; an.value=""; toast("올렸습니다");
+}
+
 /* ---------- 연습 채점 ---------- */
 const pracOf = g => S.practice.filter(p=>p.grade===g).sort((a,b)=>(a.order||0)-(b.order||0));
 const gradeItems = g => itemsSorted().filter(it=>it.grade===g);
@@ -534,7 +620,7 @@ function renderScore(){
   let tot=0, max=0;
   let h=`<div class="card"><div class="kv"><span><b>${esc(p.label||p.no)}</b></span><span class="tip">${g}학년 연습 답안 · ${esc(ME)} 선생님 채점</span></div></div>`;
   for(const it of its){ const q=qNoOf(it); const cs=critsOf(it.id);
-    h+=`<div class="qa"><h3>${esc(it.title)} <button class="sm" data-openpop="${q}">📄 문항·기준 보기</button></h3>
+    h+=`<div class="qa"><h3>${esc(it.title)} <button class="sm" data-openpop="${q}">📄 문항·기준 보기</button><button class="sm" data-openrpop="${q}">💬 이 문항 검토의견</button></h3>
       <div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`;
     for(const c of cs){ const lv=levelsOf(c); const cur=sc.s?.[c.id]; const mx=Math.max(...lv,0); max+=mx; if(cur!==undefined&&cur!==null) tot+=+cur;
       h+=`<div class="sc-row"><div class="el">${esc(c.element||"채점기준")} <span class="tip">(${mx}점)</span></div>
@@ -554,6 +640,7 @@ function renderScore(){
   main.querySelectorAll("[data-pt]").forEach(b=>b.onclick=async()=>{ const cur=(myScore(g,p.no)?.s||{})[b.dataset.pt]; const v=+b.dataset.v; await save({s:{[b.dataset.pt]: cur===v?null:v}}); });
   main.querySelectorAll("[data-memo]").forEach(i=>i.onchange=async()=>{ await save({memo:{[i.dataset.memo]:i.value.trim()}}); toast("메모 저장"); });
   main.querySelectorAll("[data-openpop]").forEach(b=>b.onclick=()=>openPop(b.dataset.openpop));
+  main.querySelectorAll("[data-openrpop]").forEach(b=>b.onclick=()=>openRpop(b.dataset.openrpop));
   main.querySelector("[data-psel-next]")?.addEventListener("click",e=>{ S.pSel=e.target.dataset.pselNext; render(); scrollTo(0,0); });
 }
 
@@ -642,9 +729,9 @@ function renderMain(){
     h += `<div class="card op" id="op-${o.id}">
       <div class="op-h"><span class="badge">의견 ${idx+1}</span><span class="tgt ${tg==="ex"?"ex":""}">${tg==="ex"?"예시답안":"채점기준"}</span><span class="who">${esc(o.author)}</span><span class="when">${fmt(o.createdAt)}${o.editedAt?" · 고침":""}</span>
         ${o.author===ME?`<button class="ghost sm" data-edit-op="${o.id}">고치기</button><button class="ghost sm" data-del-op="${o.id}">삭제</button>`:`<button class="ghost sm lead-only" data-del-op="${o.id}">삭제</button>`}</div>
-      <div class="sec-t" style="margin-top:0">${tg==="ex"?"제안 예시답안":"제안 채점기준"} ${o.score?`<span class="badge">배점 ${esc(c.score||"?")} → ${esc(o.score)}</span>`:""}</div>
-      ${same?`<div class="tip">문구 변경 없음 ${o.score?"(배점만 조정)":"(판정 사례·유의사항 제안)"}</div>`:`<div class="prop diff">${diffHtml(baseTxt,o.proposal||"")}</div>`}
-      ${o.reason?`<div class="sec-t">이유</div><div class="reason">${esc(o.reason)}</div>`:""}
+      <div class="sec-t" style="margin-top:0">${o.quick?"검토의견":tg==="ex"?"제안 예시답안":"제안 채점기준"} ${o.score?`<span class="badge">배점 ${esc(c.score||"?")} → ${esc(o.score)}</span>`:""}</div>
+      ${o.quick?`<div class="reason">${esc(o.reason||"")}</div>`:same?`<div class="tip">문구 변경 없음 ${o.score?"(배점만 조정)":"(판정 사례·유의사항 제안)"}</div>`:`<div class="prop diff">${diffHtml(baseTxt,o.proposal||"")}</div>`}
+      ${o.reason&&!o.quick?`<div class="sec-t">이유</div><div class="reason">${esc(o.reason)}</div>`:""}
       ${(o.answers||[]).length?`<div class="sec-t">관련 학생 답안</div>`+(o.answers||[]).map(a=>`<div class="ans">${a.judge?`<span class="js">현재 기준 판정: ${esc(a.judge)}</span>`:""}<span class="lab">${esc(a.label||"답안")}</span>${esc(a.text)}</div>`).join(""):""}
       <div class="reacts">
         <button class="sm ${mine?"on":""}" data-like="${o.id}" title="${esc(likes.join(", "))}">👍 공감 ${likes.length||""}</button>
