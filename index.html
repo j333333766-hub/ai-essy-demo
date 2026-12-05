@@ -175,6 +175,14 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 #pop.hidden{display:none}
 #rpop{position:fixed;z-index:51;top:110px;left:24px;width:min(560px,94vw);height:min(78vh,720px);background:#fff;border:1px solid #9aa6bd;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.25);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:240px}
 #rpop.hidden{display:none}
+#apop{position:fixed;z-index:52;top:100px;right:30px;width:min(600px,94vw);height:min(80vh,760px);background:#fff;border:1px solid #9aa6bd;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,60,.25);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:300px;min-height:240px}
+#apop.hidden{display:none}
+#apop .ph{background:#8a4b0f;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#apop .ph b{margin-right:auto}
+#apop .ph button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:3px 9px;border-radius:7px;cursor:pointer}
+#apop .pb{overflow:auto;padding:12px 14px;flex:1;font-size:14px;zoom:var(--z,1)}
+#apop .pb h4{margin:14px 0 6px}#apop .pb h4:first-child{margin-top:0}
+#apop .ctbl{font-size:13px;margin:6px 0 4px}
 #rpop .ph{background:#0f6b5c;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none;flex-wrap:wrap}
 #rpop .ph b{margin-right:auto}
 #rpop .ph button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:3px 9px;border-radius:7px;cursor:pointer}
@@ -218,7 +226,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 <script>
 (function(){
   let busy=false, pend=false, obs;
-  const targets=()=>["main","popBody","rpopBody"].map(id=>document.getElementById(id)).filter(Boolean);
+  const targets=()=>["main","popBody","rpopBody","apopBody"].map(id=>document.getElementById(id)).filter(Boolean);
   function typeset(){
     if(!window.renderMathInElement){ setTimeout(typeset,300); return; }
     busy=true; obs&&obs.disconnect();
@@ -284,6 +292,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <button class="ghost" id="btnOut">나가기</button>
 </header>
 <div id="prac" class="hidden"></div>
+<div id="apop" class="hidden"><div class="ph"><b id="apopT">📄 학생 답안</b><button id="apopPrev" title="이전 학생">◀</button><button id="apopNext" title="다음 학생">▶</button><button id="apopX">✕</button></div><div class="pb" id="apopBody"></div></div>
 <div id="rpop" class="hidden"><div class="ph"><b>💬 검토의견</b><span id="rpopTabs"></span><button id="rpopX">✕</button></div><div class="pb" id="rpopBody"></div></div>
 <div id="pop" class="hidden"><div class="ph"><b>📄 문항·채점기준표</b><span id="popTabs"></span><button id="popX">✕</button></div><div class="pb" id="popBody"></div></div>
 <div id="app">
@@ -484,7 +493,7 @@ $("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score
 function render(){
   if(!ROOM) return;
   ["Crit","Score","Cons"].forEach(k=>$("#v"+k).classList.toggle("on", S.view===k.toLowerCase()));
-  renderPop(); renderRpop();
+  renderPop(); renderRpop(); if(typeof renderApop==="function") renderApop();
   if(S.view==="score"||(S.view==="cons"&&IS_LEADER)){ renderPrac(); if(S.view==="score"){ renderQNav(); renderScore(); } else { renderScoreNav(); renderCons(); } return; }
   { const c=S.criteria.find(x=>x.id===S.sel); const g=c&&critGrade(c); if(g&&g!==S.grade){ S.grade=g; localStorage.setItem("ra_grade",g);} }
   renderPrac();
@@ -627,7 +636,7 @@ function renderScoreNav(){
       <label class="tip" style="display:flex;gap:6px;align-items:center;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="showDone" ${showDone?"checked":""}> 완료한 답안도 보기 (다시 수정)</label>`;
     if(!showDone) LV=L.filter(p=>!isDone(p)||(p.grade+"_"+p.no)===S.pSel);
     if(L.length&&nDone===L.length&&!showDone) h+=`<div class="empty">🎉 모든 답안을 채점했습니다.<br>고치려면 「완료한 답안도 보기」를 켜세요.</div>`;
-  } else h+=`<div class="tip" style="margin-bottom:8px">팀장 전용 · 학생별 채점자 간 비교</div>`;
+  } else h+=`<div class="tip" style="margin-bottom:8px">학생을 누르면 답안 팝업이 열립니다</div>`;
   h+=`<div class="slist">`+LV.map(p=>{ const k=p.grade+"_"+p.no; const sc=myScore(g,p.no); const dn=scoreDone(sc,g);
     const right = S.view==="score" ? `<span class="prog ${dn===cs.length&&cs.length?"done":""}">${dn===cs.length&&cs.length?"✓ 완료":`${dn}/${cs.length}`}</span>` : `<span class="prog">${new Set(S.scores.filter(x=>x.grade===g&&x.no===p.no).map(x=>x.author)).size}명</span>`;
     return `<div class="st ${S.pSel===k?"on":""}" data-psel="${k}"><span class="n">${esc(p.no)}</span><span class="tip">${esc(p.label||"")}</span>${right}</div>`; }).join("")+`</div>`;
@@ -635,7 +644,7 @@ function renderScoreNav(){
   const nav=$("#nav"); nav.innerHTML=h;
   nav.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{ S.grade=b.dataset.grade; localStorage.setItem("ra_grade",S.grade); S.pSel=null; S.consSt=null; render(); });
   nav.querySelector("#showDone")?.addEventListener("change",e=>{ localStorage.setItem("ra_showdone",e.target.checked?"1":"0"); render(); });
-  nav.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ S.pSel=b.dataset.psel; S.consSt=S.view==="cons"?S.pSel.split("_")[1]:null; if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
+  nav.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ S.pSel=b.dataset.psel; if(S.view==="cons"){ const no=S.pSel.split("_")[1]; S.consSt=null; openApop(no); setTimeout(()=>document.getElementById("cons-"+no)?.scrollIntoView({block:"start",behavior:"smooth"}),60); } if(innerWidth<820) $("#nav").classList.add("closed"); render(); scrollTo(0,0); });
 }
 S.sq=null; S.justDone=new Set(); S.expand=new Set();
 function qDone(p,it){ const cs=critsOf(it.id); const sc=myScore(p.grade,p.no); return cs.length>0 && cs.every(c=>sc&&sc.s&&sc.s[c.id]!==undefined&&sc.s[c.id]!==null); }
@@ -707,7 +716,7 @@ function renderCons(){
   const get=(no,who)=>SC.find(x=>x.no===no&&x.author===who);
   const val=(sc,c)=>{ const v=sc?.s?.[c.id]; return (v===undefined||v===null)?null:+v; };
   if(!graders.length){ main.innerHTML=`<div class="card"><h2 style="margin-top:0">📊 ${g}학년 채점 일관성</h2><p>아직 입력된 점수가 없습니다. 위원들이 「연습 채점」에서 점수를 넣으면 여기에 바로 나타납니다.</p></div>`; return; }
-  let h=`<div class="card"><h2 style="margin-top:0">📊 ${g}학년 채점 일관성 <span class="tip">(팀장 전용 · 실시간)</span></h2>
+  let h=`<div class="card"><h2 style="margin-top:0">📊 ${g}학년 채점 일관성 <span class="tip">(실시간 · 학생 번호를 누르면 답안 팝업)</span></h2>
   <p class="tip">빨간 칸: 채점자 간 점수가 다름 · 초록 칸: 모두 같음 · 학생 번호를 누르면 요소별 점수와 메모를 봅니다.</p>
   <table class="ctbl"><tr><th>학생</th>${graders.map(w=>`<th>${esc(w)}</th>`).join("")}<th>합계 차이</th><th>일치한 요소</th></tr>`;
   const stat={}; cs.forEach(c=>stat[c.id]={n:0,same:0,spread:0});
@@ -715,7 +724,7 @@ function renderCons(){
     let same=0, both=0;
     cs.forEach(c=>{ const vs=graders.map(w=>val(get(p.no,w),c)).filter(v=>v!==null); if(vs.length>=2){ both++; stat[c.id].n++; const sp=Math.max(...vs)-Math.min(...vs); stat[c.id].spread+=sp; if(sp===0){same++; stat[c.id].same++;} } });
     const tv=tots.filter(v=>v!==null); const spread=tv.length>=2?Math.max(...tv)-Math.min(...tv):null;
-    h+=`<tr><td class="l"><a href="#" data-cons-st="${p.no}"><b>${esc(p.no)}</b></a></td>${tots.map(v=>`<td>${v===null?"–":v}</td>`).join("")}<td class="${spread===null?"":spread>0?"bad":"ok"}">${spread===null?"–":spread}</td><td class="${both&&same<both?"bad":both?"ok":""}">${both?`${same}/${both}`:"–"}</td></tr>`; }
+    h+=`<tr><td class="l"><a href="#" data-apop="${p.no}" title="답안 팝업으로 보기"><b>${esc(p.no)}</b> 📄</a></td>${tots.map(v=>`<td>${v===null?"–":v}</td>`).join("")}<td class="${spread===null?"":spread>0?"bad":"ok"}">${spread===null?"–":spread}</td><td class="${both&&same<both?"bad":both?"ok":""}">${both?`${same}/${both}`:"–"}</td></tr>`; }
   h+=`</table><div class="sec-t">평가요소별 일치율 <span class="tip">(2명 이상 채점한 학생 기준)</span></div><table class="ctbl"><tr><th>문항</th><th>평가요소</th><th>완전 일치</th><th>평균 점수 차</th></tr>`+
     cs.map(c=>{ const st=stat[c.id]; const r=st.n?Math.round(st.same/st.n*100):null; return `<tr><td>${c.q}번</td><td class="l">${esc(c.element||"")}</td><td class="${r===null?"":r<100?"bad":"ok"}">${r===null?"–":`${st.same}/${st.n} (${r}%)`}</td><td>${st.n?(st.spread/st.n).toFixed(2):"–"}</td></tr>`; }).join("")+`</table></div>`;
   const focus=S.consSt;
@@ -723,11 +732,36 @@ function renderCons(){
     const rows=cs.map(c=>{ const vs=graders.map(w=>val(get(p.no,w),c)); const vv=vs.filter(v=>v!==null); const diff=vv.length>=2&&Math.max(...vv)!==Math.min(...vv);
       const memos=graders.map(w=>{ const m=get(p.no,w)?.memo?.[c.id]; return m?`${w}: ${m}`:""; }).filter(Boolean).join("\n");
       return `<tr><td>${c.q}번</td><td class="l">${esc(c.element||"")}</td>${vs.map(v=>`<td class="${diff?"bad":vv.length>=2?"ok":""}">${v===null?"–":v}</td>`).join("")}<td class="memo">${esc(memos)}</td></tr>`; }).join("");
-    h+=`<div class="card"><div class="kv"><b>${esc(p.label||p.no)}</b>${focus?`<a href="#" data-cons-st="" style="margin-left:auto">전체 보기</a>`:""}</div>
-      <details><summary>답안 보기</summary>${["1","2","3"].map(q=>`<div class="sec-t">${q}번</div><div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`).join("")}</details>
+    h+=`<div class="card" id="cons-${p.no}"><div class="kv"><b>${esc(p.label||p.no)}</b><button class="sm" data-apop="${p.no}">📄 답안 팝업</button>${focus?`<a href="#" data-cons-st="" style="margin-left:auto">전체 보기</a>`:""}</div>
       <table class="ctbl"><tr><th>문항</th><th>평가요소</th>${graders.map(w=>`<th>${esc(w)}</th>`).join("")}<th>메모</th></tr>${rows}</table></div>`; }
   main.innerHTML=h;
   main.querySelectorAll("[data-cons-st]").forEach(a=>a.onclick=e=>{ e.preventDefault(); S.consSt=a.dataset.consSt||null; render(); scrollTo(0,0); });
+  main.querySelectorAll("[data-apop]").forEach(a=>a.onclick=e=>{ e.preventDefault(); openApop(a.dataset.apop); });
+}
+/* ---------- 학생 답안 팝업 (채점 일관성) ---------- */
+makeDraggable($("#apop")); S.apNo=null;
+$("#apopX").onclick=()=>$("#apop").classList.add("hidden");
+const apStep=d=>{ const L=pracOf(S.grade); const i=L.findIndex(x=>x.no===S.apNo); const n=L[i+d]; if(n) openApop(n.no); };
+$("#apopPrev").onclick=()=>apStep(-1); $("#apopNext").onclick=()=>apStep(1);
+function openApop(no){ S.apNo=no; $("#apop").classList.remove("hidden"); renderApop(); $("#apopBody").scrollTop=0; }
+function renderApop(){
+  const box=$("#apop"); if(box.classList.contains("hidden")||!S.apNo) return;
+  const g=S.grade, p=S.practice.find(x=>x.grade===g&&x.no===S.apNo); if(!p){ box.classList.add("hidden"); return; }
+  const L=pracOf(g), i=L.findIndex(x=>x.no===p.no);
+  $("#apopT").textContent=`📄 ${g}학년 ${p.no} 답안 (${i+1}/${L.length})`;
+  const SC=S.scores.filter(x=>x.grade===g&&x.no===p.no); const graders=[...new Set(SC.map(x=>x.author))].sort();
+  let h="";
+  for(const it of gradeItems(g)){ const q=qNoOf(it); const cs=critsOf(it.id);
+    h+=`<h4>${esc(it.title)}</h4><div class="ansbox">${esc((p.answers||{})[q]||"(무응답)")}</div>`;
+    if(graders.length){
+      h+=`<table class="ctbl"><tr><th>평가요소</th>${graders.map(w=>`<th>${esc(w)}</th>`).join("")}</tr>`+cs.map(c=>{
+        const vs=graders.map(w=>{ const v=SC.find(x=>x.author===w)?.s?.[c.id]; return (v===undefined||v===null)?null:+v; }); const vv=vs.filter(v=>v!==null); const diff=vv.length>=2&&Math.max(...vv)!==Math.min(...vv);
+        return `<tr><td class="l">${esc((c.element||"").split("›").pop().trim())} <span class="tip">(${esc(c.score||"")})</span></td>${vs.map(v=>`<td class="${diff?"bad":vv.length>=2?"ok":""}">${v===null?"–":v}</td>`).join("")}</tr>`; }).join("")+`</table>`;
+      const memos=cs.flatMap(c=>graders.map(w=>{ const m=SC.find(x=>x.author===w)?.memo?.[c.id]; return m?`<div class="memo">• <b>${esc(w)}</b> (${esc((c.element||"").split("›").pop().trim())}): ${esc(m)}</div>`:""; })).join("");
+      if(memos) h+=memos;
+    } }
+  $("#apopBody").innerHTML=h;
+  $("#apopPrev").disabled=i<=0; $("#apopNext").disabled=i>=L.length-1;
 }
 function diffHtml(a,b){
   // 글자 단위 LCS (짧은 문구용)
