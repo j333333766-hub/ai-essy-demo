@@ -280,6 +280,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <button class="vbtn leader-only" id="vCons">📊 채점 일관성</button>
   <label class="toggle leader-only" title="문항·채점기준 추가와 확정은 팀장 모드에서"><input type="checkbox" id="leadMode"> 팀장 모드</label>
   <button id="btnSummary" class="leader-only">결과 정리</button>
+  <button id="btnExport" class="leader-only" title="문항·기준·점수·의견·댓글·변경기록 전체">📥 기록 저장</button>
   <button class="ghost" id="btnOut">나가기</button>
 </header>
 <div id="prac" class="hidden"></div>
@@ -364,7 +365,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc as _addDoc, setDoc as _setDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, getDoc, getDocs, writeBatch as _writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDuEc5RlEJ86mcYNsmYv7uzFi8bRrKiLxo",
@@ -390,6 +391,27 @@ const LEAD_HASH="46a60e21f7f8810b05f97355f2256eb6996dcb1079a266f1be3609042d3db0f
 let IS_LEADER=false;
 const col = n => collection(db, "rooms", ROOM, n);
 const dref = (n,id) => doc(db, "rooms", ROOM, n, id);
+/* ---------- 변경 기록(log): 모든 쓰기를 시간순으로 남김 ---------- */
+const safeJson = d => { try{ return JSON.stringify(d,(k,v)=>{ if(v&&typeof v==="object"&&!Array.isArray(v)&&v.constructor&&v.constructor!==Object){ return "<"+(v._methodName||v.constructor.name||"값")+">"; } return v; }); }catch(e){ return "{}"; } };
+function logW(op, ref, data){ try{
+  const coll = ref.type==="collection" ? ref.id : ref.parent.id; if(coll==="log") return;
+  const docId = ref.type==="collection" ? "" : ref.id;
+  _addDoc(collection(db,"rooms",ROOM,"log"),{op, coll, docId, author:ME||"", dataJson: data===undefined?"":safeJson(data), at:serverTimestamp(), clientAt:new Date().toISOString()}).catch(()=>{});
+}catch(e){} }
+const addDoc = async (r,d) => { const x=await _addDoc(r,d); logW("add", doc(r, x.id), d); return x; };
+const setDoc = async (r,d,o) => { const x=await _setDoc(r,d,o); logW("set", r, d); return x; };
+const updateDoc = async (r,d) => { const x=await _updateDoc(r,d); logW("update", r, d); return x; };
+const deleteDoc = async r => { const x=await _deleteDoc(r); logW("delete", r); return x; };
+const writeBatch = d => { const b=_writeBatch(d), q=[]; const S0=b.set.bind(b), U0=b.update.bind(b), D0=b.delete.bind(b), C0=b.commit.bind(b);
+  b.set=(r,x,o)=>{ q.push(["set",r,x]); return S0(r,x,o); }; b.update=(r,x)=>{ q.push(["update",r,x]); return U0(r,x); }; b.delete=r=>{ q.push(["delete",r]); return D0(r); };
+  b.commit=async()=>{ const x=await C0(); q.forEach(([op,r,dd])=>logW(op,r,dd)); return x; }; return b; };
+async function exportAll(){
+  toast("기록을 모으는 중…");
+  const names=["items","criteria","opinions","replies","practice","scores","log"]; const out={room:S.meta?.title||"", exportedAt:new Date().toISOString(), meta:S.meta||{}};
+  for(const n of names){ const snap=await getDocs(col(n)); out[n]=snap.docs.map(d=>{ const v=d.data(); for(const k in v){ if(v[k]&&typeof v[k].toDate==="function") v[k]=v[k].toDate().toISOString(); } return {id:d.id,...v}; }); }
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:"application/json"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=`채점기준조정_전체기록_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"")}.json`; a.click(); toast("내려받았습니다");
+}
 
 /* ---------- 입장 ---------- */
 async function enter(pw, name){
@@ -456,6 +478,7 @@ function applyZoom(){ let z=+(localStorage.getItem("ra_zoom")||1); if(!ZS.includ
 $("#zUp").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=ZS.indexOf(z); localStorage.setItem("ra_zoom", ZS[Math.min(ZS.length-1,(i<0?1:i)+1)]); applyZoom(); };
 $("#zDown").onclick=()=>{ const z=+(localStorage.getItem("ra_zoom")||1); const i=ZS.indexOf(z); localStorage.setItem("ra_zoom", ZS[Math.max(0,(i<0?1:i)-1)]); applyZoom(); };
 applyZoom();
+$("#btnExport").onclick=()=>exportAll();
 function setView(v){ S.view=v; render(); }
 $("#vCrit").onclick=()=>setView("crit"); $("#vScore").onclick=()=>setView("score"); $("#vCons").onclick=()=>{ if(IS_LEADER) setView("cons"); };
 function render(){
