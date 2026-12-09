@@ -1061,8 +1061,8 @@ window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h!
 const spw=localStorage.getItem("ra_pw"), snm=localStorage.getItem("ra_name");
 if(snm) $("#inName").value=snm;
 const qp=new URLSearchParams(location.search).get("room"); if(qp) $("#inRoom").value=qp;
-// 12/9: 로그인 없이 바로 입장(기본 협의방 암호 261209, 이름은 저장된 것 또는 손님)
-const DEF_PW="261209";
+// 12/9: 로그인 없이 바로 입장(기본 협의방 암호 261205, 이름은 저장된 것 또는 손님)
+const DEF_PW="261205";
 enter(qp||DEF_PW, snm||"손님");
 </script>
 </body>
