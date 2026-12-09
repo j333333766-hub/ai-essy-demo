@@ -302,7 +302,7 @@ header .vbtn.on{background:#fff;color:var(--navy);border-color:#fff}
   <label class="toggle leader-only" title="문항·채점기준 추가와 확정은 팀장 모드에서"><input type="checkbox" id="leadMode"> 팀장 모드</label>
   <button id="btnSummary" class="leader-only">결과 정리</button>
   <button id="btnExport" class="leader-only" title="문항·기준·점수·의견·댓글·변경기록 전체">📥 기록 저장</button>
-  <button class="ghost" id="btnOut">나가기</button>
+  <button class="ghost" id="btnOut" hidden>나가기</button>
 </header>
 <div id="prac" class="hidden"></div>
 <div id="apop" class="hidden"><div class="ph"><b id="apopT">📄 학생 답안</b><button id="apopPrev" title="이전 학생">◀</button><button id="apopNext" title="다음 학생">▶</button><button id="apopX">✕</button></div><div class="pb" id="apopBody"></div></div>
@@ -466,7 +466,7 @@ $("#btnEnter").onclick = () => {
 };
 $("#inRoom").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#inName").focus(); });
 $("#inName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnEnter").click(); });
-$("#btnOut").onclick = () => { if(!confirm("나갈까요? (다음에 암호를 다시 넣어야 합니다)")) return; localStorage.removeItem("ra_pw"); localStorage.removeItem("ra_leadok"); location.hash=""; location.reload(); };
+$("#btnOut").onclick = () => { if(!confirm("처음 화면으로 다시 들어갈까요?")) return; localStorage.removeItem("ra_pw"); localStorage.removeItem("ra_leadok"); location.hash=""; location.reload(); };
 function setLead(v){ localStorage.setItem("ra_lead", v?"1":"0"); document.body.classList.toggle("lead", v); render(); }
 $("#leadMode").onchange = e => setLead(e.target.checked);
 $("#roomTitle").onclick = async () => { if(!document.body.classList.contains("lead")) return; const t=$("#roomTitle"); const v=t.textContent;
@@ -1061,7 +1061,9 @@ window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h!
 const spw=localStorage.getItem("ra_pw"), snm=localStorage.getItem("ra_name");
 if(snm) $("#inName").value=snm;
 const qp=new URLSearchParams(location.search).get("room"); if(qp) $("#inRoom").value=qp;
-if(spw && snm) enter(spw,snm); else $("#login").classList.remove("hidden");
+// 12/9: 로그인 없이 바로 입장(기본 협의방 암호 261209, 이름은 저장된 것 또는 손님)
+const DEF_PW="261209";
+enter(qp||DEF_PW, snm||"손님");
 </script>
 </body>
 </html>
